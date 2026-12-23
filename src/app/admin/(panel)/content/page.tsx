@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, CheckCircle2, Loader2, Save } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, Plus, Save, Trash2 } from "lucide-react";
 import type { SiteSettingsData, HomepageSectionConfig } from "@/lib/site-data";
 
 export default function AdminContentPage() {
@@ -38,8 +38,10 @@ export default function AdminContentPage() {
 
   if (!settings) {
     return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="h-7 w-7 animate-spin text-bsr-green" />
+      <div className="space-y-4">
+        <div className="skeleton-shimmer h-10 w-64 rounded-xl" />
+        <div className="skeleton-shimmer h-56 w-full rounded-2xl" />
+        <div className="skeleton-shimmer h-72 w-full rounded-2xl" />
       </div>
     );
   }
@@ -67,7 +69,7 @@ export default function AdminContentPage() {
       <div>
         <h1 className="text-2xl font-extrabold text-bsr-green">Website Content Manager</h1>
         <p className="text-xs text-bsr-muted">
-          Control homepage section visibility &amp; ordering, About Us, Footer, and Legal pages without editing code.
+          Control homepage section visibility &amp; ordering, Core Business Activities, Why Choose Us, About Us, Footer, and Legal pages.
         </p>
       </div>
 
@@ -81,8 +83,12 @@ export default function AdminContentPage() {
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-bsr-green">Homepage Section Visibility &amp; Ordering</h2>
-            <p className="text-xs text-bsr-muted">Show, hide, or reorder customer homepage sections.</p>
+            <h2 className="text-base font-bold text-bsr-green">
+              Homepage Section Visibility &amp; Ordering
+            </h2>
+            <p className="text-xs text-bsr-muted">
+              Show, hide, or reorder customer homepage sections.
+            </p>
           </div>
           <button
             type="button"
@@ -133,8 +139,188 @@ export default function AdminContentPage() {
         </div>
       </div>
 
+      {/* Core Business Activities Editor */}
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-bsr-green">
+              Our Core Business Activities ({settings.coreActivities.length})
+            </h2>
+            <p className="text-xs text-bsr-muted">
+              Manage Land Development, Residential Layouts, Gated Communities, Group Housing, Apartments, Houses, and Luxury Villas.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setSettings({
+                  ...settings,
+                  coreActivities: [
+                    ...settings.coreActivities,
+                    { title: "New Activity", description: "", icon: "Building2", href: "/properties" },
+                  ],
+                })
+              }
+              className="btn-bsr-outline py-2 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Activity
+            </button>
+            <button
+              type="button"
+              disabled={savingKey === "coreActivities"}
+              onClick={() => saveBlock("coreActivities", settings.coreActivities)}
+              className="btn-bsr-green py-2 text-xs"
+            >
+              <Save className="h-3.5 w-3.5" /> Save Activities
+            </button>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {settings.coreActivities.map((act, idx) => (
+            <div key={idx} className="space-y-2 rounded-xl border border-slate-100 bg-bsr-bg p-3.5">
+              <div className="flex items-center gap-2">
+                <input
+                  value={act.title}
+                  onChange={(e) => {
+                    const next = [...settings.coreActivities];
+                    next[idx] = { ...next[idx], title: e.target.value };
+                    setSettings({ ...settings, coreActivities: next });
+                  }}
+                  placeholder="Activity Title"
+                  className="input-bsr py-1.5 text-xs font-semibold"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      coreActivities: settings.coreActivities.filter((_, i) => i !== idx),
+                    })
+                  }
+                  className="rounded-lg p-1.5 text-bsr-red hover:bg-red-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+              <textarea
+                rows={2}
+                value={act.description}
+                onChange={(e) => {
+                  const next = [...settings.coreActivities];
+                  next[idx] = { ...next[idx], description: e.target.value };
+                  setSettings({ ...settings, coreActivities: next });
+                }}
+                placeholder="Description"
+                className="input-bsr text-xs"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  value={act.icon}
+                  onChange={(e) => {
+                    const next = [...settings.coreActivities];
+                    next[idx] = { ...next[idx], icon: e.target.value };
+                    setSettings({ ...settings, coreActivities: next });
+                  }}
+                  placeholder="Lucide Icon"
+                  className="input-bsr py-1.5 text-xs"
+                />
+                <input
+                  value={act.href}
+                  onChange={(e) => {
+                    const next = [...settings.coreActivities];
+                    next[idx] = { ...next[idx], href: e.target.value };
+                    setSettings({ ...settings, coreActivities: next });
+                  }}
+                  placeholder="Target Link (/plots)"
+                  className="input-bsr py-1.5 text-xs"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Why Choose Us Editor */}
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-bsr-green">
+              Why Choose BSR Developers ({settings.whyChooseUs.length})
+            </h2>
+            <p className="text-xs text-bsr-muted">
+              Edit the trust points displayed on the homepage and About Us page.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setSettings({
+                  ...settings,
+                  whyChooseUs: [
+                    ...settings.whyChooseUs,
+                    { title: "New Strength", description: "", icon: "ShieldCheck" },
+                  ],
+                })
+              }
+              className="btn-bsr-outline py-2 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Point
+            </button>
+            <button
+              type="button"
+              disabled={savingKey === "whyChooseUs"}
+              onClick={() => saveBlock("whyChooseUs", settings.whyChooseUs)}
+              className="btn-bsr-green py-2 text-xs"
+            >
+              <Save className="h-3.5 w-3.5" /> Save Why Choose Us
+            </button>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {settings.whyChooseUs.map((item, idx) => (
+            <div key={idx} className="space-y-2 rounded-xl border border-slate-100 bg-bsr-bg p-3.5">
+              <div className="flex items-center gap-2">
+                <input
+                  value={item.title}
+                  onChange={(e) => {
+                    const next = [...settings.whyChooseUs];
+                    next[idx] = { ...next[idx], title: e.target.value };
+                    setSettings({ ...settings, whyChooseUs: next });
+                  }}
+                  className="input-bsr py-1.5 text-xs font-semibold"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      whyChooseUs: settings.whyChooseUs.filter((_, i) => i !== idx),
+                    })
+                  }
+                  className="rounded-lg p-1.5 text-bsr-red hover:bg-red-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+              <textarea
+                rows={2}
+                value={item.description}
+                onChange={(e) => {
+                  const next = [...settings.whyChooseUs];
+                  next[idx] = { ...next[idx], description: e.target.value };
+                  setSettings({ ...settings, whyChooseUs: next });
+                }}
+                className="input-bsr text-xs"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* About Us Corporate Content */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-bsr-green">About Us Page Content</h2>
           <button
@@ -189,9 +375,9 @@ export default function AdminContentPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold">Vision</label>
+            <label className="mb-1 block text-xs font-semibold">Our Vision</label>
             <textarea
-              rows={2}
+              rows={3}
               value={settings.aboutContent.vision}
               onChange={(e) =>
                 setSettings({
@@ -203,9 +389,9 @@ export default function AdminContentPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold">Mission</label>
+            <label className="mb-1 block text-xs font-semibold">Mission Summary</label>
             <textarea
-              rows={2}
+              rows={3}
               value={settings.aboutContent.mission}
               onChange={(e) =>
                 setSettings({
@@ -216,8 +402,64 @@ export default function AdminContentPage() {
               className="input-bsr"
             />
           </div>
+
+          {/* Mission Bullet Points */}
+          <div className="space-y-2 sm:col-span-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold">Mission Bullet Points</label>
+              <button
+                type="button"
+                onClick={() =>
+                  setSettings({
+                    ...settings,
+                    aboutContent: {
+                      ...settings.aboutContent,
+                      missionPoints: [...settings.aboutContent.missionPoints, ""],
+                    },
+                  })
+                }
+                className="text-xs font-bold text-bsr-green hover:underline"
+              >
+                + Add Mission Point
+              </button>
+            </div>
+            {settings.aboutContent.missionPoints.map((mp, idx) => (
+              <div key={idx} className="flex gap-2">
+                <input
+                  value={mp}
+                  onChange={(e) => {
+                    const next = [...settings.aboutContent.missionPoints];
+                    next[idx] = e.target.value;
+                    setSettings({
+                      ...settings,
+                      aboutContent: { ...settings.aboutContent, missionPoints: next },
+                    });
+                  }}
+                  className="input-bsr py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      aboutContent: {
+                        ...settings.aboutContent,
+                        missionPoints: settings.aboutContent.missionPoints.filter((_, i) => i !== idx),
+                      },
+                    })
+                  }
+                  className="rounded-lg border border-slate-200 px-2.5 text-bsr-red hover:bg-red-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-semibold">Verified Achievements Note</label>
+            <label className="mb-1 block text-xs font-semibold">
+              Transparency / Milestones Note
+            </label>
             <textarea
               rows={2}
               value={settings.aboutContent.achievementsNote}
@@ -234,7 +476,7 @@ export default function AdminContentPage() {
       </div>
 
       {/* Footer & Legal */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-bsr-green">Footer &amp; Legal Pages</h2>
           <div className="flex gap-2">

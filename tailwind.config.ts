@@ -24,7 +24,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["'Plus Jakarta Sans'", "'Segoe UI'", "system-ui", "sans-serif"],
+        sans: ["'Inter'", "'Segoe UI'", "system-ui", "sans-serif"],
         display: ["'Playfair Display'", "Georgia", "serif"],
       },
       boxShadow: {

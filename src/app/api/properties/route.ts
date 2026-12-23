@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getCurrentAdmin, getCurrentCustomer, logAdminAudit, requireAdminApi } from "@/lib/auth";
+import { getCurrentCustomer, logAdminAudit, requireAdminApi } from "@/lib/auth";
+import { DEMO_PROPERTIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { propertySchema } from "@/lib/validators";
 import { slugify } from "@/lib/format";
 
@@ -31,6 +32,50 @@ export async function GET(req: NextRequest) {
     const sort = searchParams.get("sort") || "latest";
     const page = Math.max(1, Number(searchParams.get("page") || 1));
     const limit = Math.min(50, Math.max(1, Number(searchParams.get("limit") || 12)));
+
+    if (!isAdminQuery && !hasLiveDatabaseConfig()) {
+      let filtered = [...DEMO_PROPERTIES];
+      if (q) {
+        const ql = q.toLowerCase();
+        filtered = filtered.filter(
+          (p) =>
+            p.title.toLowerCase().includes(ql) ||
+            p.location.toLowerCase().includes(ql) ||
+            (p.projectName || "").toLowerCase().includes(ql) ||
+            p.description.toLowerCase().includes(ql)
+        );
+      }
+      if (category) {
+        const cl = category.toLowerCase();
+        filtered = filtered.filter(
+          (p) => p.category.slug.toLowerCase() === cl || p.category.name.toLowerCase() === cl
+        );
+      }
+      if (location) {
+        const ll = location.toLowerCase();
+        filtered = filtered.filter((p) => p.location.toLowerCase().includes(ll));
+      }
+      if (minBudget > 0) filtered = filtered.filter((p) => p.price >= minBudget);
+      if (maxBudget > 0) filtered = filtered.filter((p) => p.price <= maxBudget);
+      if (minArea > 0) filtered = filtered.filter((p) => p.area >= minArea);
+      if (maxArea > 0) filtered = filtered.filter((p) => p.area <= maxArea);
+      if (status) filtered = filtered.filter((p) => p.status === status);
+      if (featured === "true") filtered = filtered.filter((p) => p.isFeatured);
+      if (sort === "price_asc") filtered.sort((a, b) => a.price - b.price);
+      else if (sort === "price_desc") filtered.sort((a, b) => b.price - a.price);
+
+      const total = filtered.length;
+      const paged = filtered.slice((page - 1) * limit, page * limit);
+      return NextResponse.json({
+        items: paged,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      });
+    }
 
     const where: Prisma.PropertyWhereInput = {};
 
@@ -175,6 +220,11 @@ export async function POST(req: NextRequest) {
       uniqueSlug = `${uniqueSlug}-${Date.now().toString().slice(-4)}`;
     }
 
+    const effectivePrice =
+      data.discountedPrice && data.discountedPrice > 0 && (!data.price || data.price <= 0)
+        ? data.discountedPrice
+        : data.price;
+
     const created = await prisma.property.create({
       data: {
         title: data.title,
@@ -187,7 +237,13 @@ export async function POST(req: NextRequest) {
         mapUrl: data.mapUrl || null,
         latitude: data.latitude ?? null,
         longitude: data.longitude ?? null,
-        price: data.price,
+        price: effectivePrice,
+        originalPrice: data.originalPrice ?? null,
+        discountedPrice: data.discountedPrice ?? null,
+        pricingMode: data.pricingMode,
+        isNegotiable: data.isNegotiable,
+        priceOnRequest: data.priceOnRequest,
+        specialOfferLabel: data.specialOfferLabel || null,
         priceUnit: data.priceUnit,
         area: data.area,
         areaUnit: data.areaUnit,
@@ -207,6 +263,7 @@ export async function POST(req: NextRequest) {
         specifications: (data.specifications ?? []) as object,
         nearbyLandmarks: (data.nearbyLandmarks ?? []) as object,
         categoryDetails: (data.categoryDetails ?? {}) as object,
+        customVariations: (data.customVariations ?? []) as object,
         videoUrl: data.videoUrl || null,
         brochureUrl: data.brochureUrl || null,
         floorPlanUrl: data.floorPlanUrl || null,

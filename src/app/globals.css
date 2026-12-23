@@ -5,11 +5,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background-color: #f7f8f6;
     color: #202020;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -17,19 +19,19 @@
 
 @layer components {
   .btn-bsr-red {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-red px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-bsr-red-dark focus:outline-none focus:ring-2 focus:ring-bsr-red/40 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-red px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-bsr-red-dark hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-red/40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-bsr-green {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-bsr-green-light focus:outline-none focus:ring-2 focus:ring-bsr-green/40 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-bsr-green-light hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-green/40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-bsr-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-bsr-dark shadow-sm transition-all duration-200 hover:border-bsr-green hover:text-bsr-green focus:outline-none focus:ring-2 focus:ring-bsr-green/20 disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-bsr-dark shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-bsr-green hover:text-bsr-green hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-green/20 disabled:pointer-events-none disabled:opacity-60;
   }
 
   .input-bsr {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-bsr-dark placeholder:text-slate-400 transition-colors focus:border-bsr-green focus:outline-none focus:ring-2 focus:ring-bsr-green/15;
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-bsr-dark placeholder:text-slate-400 transition-all duration-200 focus:border-bsr-green focus:outline-none focus:ring-2 focus:ring-bsr-green/15;
   }
 
   .section-heading-wrap {
@@ -38,6 +40,21 @@
 
   .section-heading-line {
     @apply h-[2px] w-10 sm:w-16 rounded-full bg-bsr-orange;
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #eceee9 25%, #f6f7f4 50%, #eceee9 75%);
+    background-size: 200% 100%;
+    animation: bsr-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes bsr-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
 
@@ -58,6 +75,20 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #064b2b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

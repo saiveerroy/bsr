@@ -2,6 +2,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { put as putVercelBlob } from "@vercel/blob";
 
 const ALLOWED_IMAGE_TYPES: Record<string, { ext: string; magic: number[] }> = {
   "image/jpeg": { ext: "jpg", magic: [0xff, 0xd8, 0xff] },
@@ -13,8 +14,9 @@ const ALLOWED_DOC_TYPES: Record<string, { ext: string; magic: number[] }> = {
   "application/pdf": { ext: "pdf", magic: [0x25, 0x50, 0x44, 0x46] },
 };
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
-const MAX_DOC_BYTES = 20 * 1024 * 1024; // 20 MB
+const IS_VERCEL = process.env.VERCEL === "1";
+const MAX_IMAGE_BYTES = IS_VERCEL ? 4 * 1024 * 1024 : 10 * 1024 * 1024;
+const MAX_DOC_BYTES = IS_VERCEL ? 4 * 1024 * 1024 : 20 * 1024 * 1024;
 
 function matchesMagic(buf: Buffer, magic: number[]): boolean {
   if (buf.length < magic.length) return false;
@@ -22,6 +24,10 @@ function matchesMagic(buf: Buffer, magic: number[]): boolean {
     if (buf[i] !== magic[i]) return false;
   }
   return true;
+}
+
+export function isVercelBlobConfigured(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
 export function isS3Configured(): boolean {
@@ -36,7 +42,13 @@ export async function saveUploadedFile(params: {
   file: File;
   folder: "properties" | "projects" | "banners" | "gallery" | "services" | "documents" | "avatars";
   allowDocuments?: boolean;
-}): Promise<{ url: string; fileName: string; mimeType: string; size: number; storage: "s3" | "local" }> {
+}): Promise<{
+  url: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  storage: "vercel-blob" | "s3" | "local";
+}> {
   const { file, folder, allowDocuments = false } = params;
   const mime = file.type;
 
@@ -53,7 +65,9 @@ export async function saveUploadedFile(params: {
 
   const maxBytes = isDoc ? MAX_DOC_BYTES : MAX_IMAGE_BYTES;
   if (file.size > maxBytes) {
-    throw new Error(`File exceeds maximum allowed size of ${Math.round(maxBytes / (1024 * 1024))}MB.`);
+    throw new Error(
+      `File exceeds maximum allowed size of ${Math.round(maxBytes / (1024 * 1024))}MB.`
+    );
   }
 
   const arrayBuffer = await file.arrayBuffer();
@@ -61,12 +75,30 @@ export async function saveUploadedFile(params: {
 
   const spec = isImage ? ALLOWED_IMAGE_TYPES[mime] : ALLOWED_DOC_TYPES[mime];
   if (!matchesMagic(buffer, spec.magic)) {
-    throw new Error("File signature verification failed. Uploaded content does not match its declared type.");
+    throw new Error(
+      "File signature verification failed. Uploaded content does not match its declared type."
+    );
   }
 
   const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${spec.ext}`;
   const safeFolder = folder.replace(/[^a-z0-9_-]/gi, "");
 
+  // 1. Native Vercel Blob Storage (recommended on Vercel)
+  if (isVercelBlobConfigured()) {
+    const blob = await putVercelBlob(`${safeFolder}/${uniqueName}`, buffer, {
+      access: "public",
+      contentType: mime,
+    });
+    return {
+      url: blob.url,
+      fileName: uniqueName,
+      mimeType: mime,
+      size: buffer.length,
+      storage: "vercel-blob",
+    };
+  }
+
+  // 2. AWS S3 / Cloudflare R2 Object Storage
   if (isS3Configured()) {
     const client = new S3Client({
       region: process.env.S3_REGION || "ap-south-1",
@@ -101,6 +133,14 @@ export async function saveUploadedFile(params: {
     };
   }
 
+  // 3. Guard read-only serverless filesystem on Vercel
+  if (IS_VERCEL) {
+    throw new Error(
+      "Cloud storage is required for uploads on Vercel. Connect Vercel Blob (BLOB_READ_WRITE_TOKEN) in Vercel Storage or configure S3/R2 environment variables."
+    );
+  }
+
+  // 4. Local Disk Fallback (for local development & VPS)
   const uploadDir = path.join(process.cwd(), "public", "uploads", safeFolder);
   await fs.mkdir(uploadDir, { recursive: true });
   const targetPath = path.join(uploadDir, uniqueName);

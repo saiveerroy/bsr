@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth";
+import { DEMO_CATEGORIES, DEMO_PROPERTIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { PropertyListingsClient } from "@/components/PropertyListingsClient";
 
 export const dynamic = "force-dynamic";
@@ -13,29 +14,40 @@ export const metadata: Metadata = {
 };
 
 export default async function PropertiesPage() {
+  const dbReady = hasLiveDatabaseConfig();
   const [categories, initialItems, initialTotal, allLocations, customer] = await Promise.all([
-    prisma.propertyCategory
-      .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
-      .catch(() => []),
-    prisma.property
-      .findMany({
-        where: { isPublished: true, isArchived: false },
-        include: {
-          category: true,
-          images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
-        },
-        orderBy: { createdAt: "desc" },
-        take: 9,
-      })
-      .catch(() => []),
-    prisma.property.count({ where: { isPublished: true, isArchived: false } }).catch(() => 0),
-    prisma.property
-      .findMany({
-        where: { isPublished: true, isArchived: false },
-        select: { location: true },
-        distinct: ["location"],
-      })
-      .catch(() => []),
+    dbReady
+      ? prisma.propertyCategory
+          .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
+          .catch(() => DEMO_CATEGORIES)
+      : Promise.resolve(DEMO_CATEGORIES),
+    dbReady
+      ? prisma.property
+          .findMany({
+            where: { isPublished: true, isArchived: false },
+            include: {
+              category: true,
+              images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 9,
+          })
+          .catch(() => DEMO_PROPERTIES)
+      : Promise.resolve(DEMO_PROPERTIES),
+    dbReady
+      ? prisma.property
+          .count({ where: { isPublished: true, isArchived: false } })
+          .catch(() => DEMO_PROPERTIES.length)
+      : Promise.resolve(DEMO_PROPERTIES.length),
+    dbReady
+      ? prisma.property
+          .findMany({
+            where: { isPublished: true, isArchived: false },
+            select: { location: true },
+            distinct: ["location"],
+          })
+          .catch(() => DEMO_PROPERTIES.map((p) => ({ location: p.location })))
+      : Promise.resolve(DEMO_PROPERTIES.map((p) => ({ location: p.location }))),
     getCurrentCustomer().catch(() => null),
   ]);
 

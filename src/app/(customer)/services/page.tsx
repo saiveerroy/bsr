@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { DEMO_SERVICES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { DynamicIcon } from "@/components/DynamicIcon";
 
 export const dynamic = "force-dynamic";
@@ -14,12 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const services = await prisma.service
-    .findMany({
-      where: { isActive: true },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    })
-    .catch(() => []);
+  const services = hasLiveDatabaseConfig()
+    ? await prisma.service
+        .findMany({
+          where: { isActive: true },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        })
+        .catch(() => DEMO_SERVICES)
+    : DEMO_SERVICES;
 
   return (
     <div className="bg-bsr-bg pb-16">

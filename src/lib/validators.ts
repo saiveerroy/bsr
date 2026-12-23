@@ -47,6 +47,14 @@ export const propertySchema = z.object({
   latitude: z.coerce.number().optional().nullable(),
   longitude: z.coerce.number().optional().nullable(),
   price: z.coerce.number().min(0, "Price must be a valid amount"),
+  originalPrice: z.coerce.number().min(0).optional().nullable(),
+  discountedPrice: z.coerce.number().min(0).optional().nullable(),
+  pricingMode: z
+    .enum(["STARTING", "FIXED", "DISCOUNT", "NEGOTIABLE", "PRICE_ON_REQUEST"])
+    .default("STARTING"),
+  isNegotiable: z.boolean().default(false),
+  priceOnRequest: z.boolean().default(false),
+  specialOfferLabel: z.string().trim().max(80).optional().nullable().or(z.literal("")),
   priceUnit: z.string().trim().max(40).default("Total"),
   area: z.coerce.number().min(0, "Area must be a valid number"),
   areaUnit: z.string().trim().max(40).default("Sq. Yds"),
@@ -66,6 +74,18 @@ export const propertySchema = z.object({
   specifications: z.array(z.object({ label: z.string(), value: z.string() })).optional().nullable(),
   nearbyLandmarks: z.array(z.object({ name: z.string(), distance: z.string() })).optional().nullable(),
   categoryDetails: z.record(z.any()).optional().nullable(),
+  customVariations: z
+    .array(
+      z.object({
+        name: z.string(),
+        value: z.string(),
+        price: z.string().optional(),
+        area: z.string().optional(),
+        status: z.string().optional(),
+      })
+    )
+    .optional()
+    .nullable(),
   videoUrl: z.string().trim().max(500).optional().nullable().or(z.literal("")),
   brochureUrl: z.string().trim().max(500).optional().nullable().or(z.literal("")),
   floorPlanUrl: z.string().trim().max(500).optional().nullable().or(z.literal("")),

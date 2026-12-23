@@ -224,6 +224,12 @@ model Property {
   latitude           Float?
   longitude          Float?
   price              Float
+  originalPrice      Float?
+  discountedPrice    Float?
+  pricingMode        String            @default("STARTING")
+  isNegotiable       Boolean           @default(false)
+  priceOnRequest     Boolean           @default(false)
+  specialOfferLabel  String?
   priceUnit          String            @default("Total")
   area               Float
   areaUnit           String            @default("Sq. Yds")
@@ -243,6 +249,7 @@ model Property {
   specifications     Json?
   nearbyLandmarks    Json?
   categoryDetails    Json?
+  customVariations   Json?
   videoUrl           String?
   brochureUrl        String?
   floorPlanUrl       String?

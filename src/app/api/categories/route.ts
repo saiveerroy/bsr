@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logAdminAudit, requireAdminApi } from "@/lib/auth";
+import { DEMO_CATEGORIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { slugify } from "@/lib/format";
 
 export async function GET(req: NextRequest) {
   try {
+    if (!hasLiveDatabaseConfig()) {
+      return NextResponse.json({ items: DEMO_CATEGORIES });
+    }
     const includeInactive = new URL(req.url).searchParams.get("all") === "true";
     const items = await prisma.propertyCategory.findMany({
       where: includeInactive ? {} : { isActive: true },

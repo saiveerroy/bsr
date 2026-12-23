@@ -9,6 +9,7 @@ const KEY_PERMISSION_MAP: Record<string, string> = {
   seo: "seo.manage",
   homepageSections: "content.manage",
   whyChooseUs: "content.manage",
+  coreActivities: "content.manage",
   aboutContent: "content.manage",
   footerContent: "content.manage",
   legalContent: "content.manage",
@@ -20,6 +21,7 @@ export async function GET() {
     return NextResponse.json({
       settings,
       integrations: {
+        vercelBlobConfigured: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
         s3Configured: Boolean(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID),
         googleMapsConfigured: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY),
         googleOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),

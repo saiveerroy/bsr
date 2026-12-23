@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, getCurrentCustomer, logAdminAudit, requireAdminApi } from "@/lib/auth";
+import { hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { enquirySchema } from "@/lib/validators";
 import { generateTrackingCode } from "@/lib/format";
@@ -81,6 +82,15 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+    if (!hasLiveDatabaseConfig()) {
+      return NextResponse.json(
+        {
+          error:
+            "This site is running in frontend preview mode without a database connected yet. Connect PostgreSQL (DATABASE_URL) in Vercel to save customer enquiries.",
+        },
+        { status: 503 }
+      );
+    }
     const customer = await getCurrentCustomer().catch(() => null);
 
     let resolvedPropertyName = data.propertyName || null;

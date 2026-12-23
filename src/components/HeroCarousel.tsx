@@ -3,8 +3,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/format";
+
+const HERO_EASE = [0.22, 1, 0.36, 1] as const;
 
 export type HeroBannerItem = {
   id: string;
@@ -29,8 +32,8 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
             title: "Keys to Your",
             highlightText: "Dream Home",
             subtitle:
-              "Discover premium properties, residential ventures, beautiful farmlands and quality construction solutions with BSR Developers.",
-            badgeItems: ["Residential Ventures", "Managed Farmlands", "Quality Constructions"],
+              "Building Dreams, Creating Communities, Developing Futures — Residential plots, villas, apartments, independent houses and farmlands in Rajahmundry, Andhra Pradesh.",
+            badgeItems: ["Land Development", "Residential Layouts", "Quality Constructions"],
             ctaText: "Explore Properties",
             ctaLink: "/properties",
             secondaryCtaText: "Contact Us",
@@ -45,7 +48,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
     if (slides.length <= 1) return;
     const timer = setInterval(() => {
       setIndex((prev) => (prev + 1) % slides.length);
-    }, 6500);
+    }, 6800);
     return () => clearInterval(timer);
   }, [slides.length]);
 
@@ -56,83 +59,129 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
 
   return (
     <section className="relative overflow-hidden bg-[#062E1C]">
-      <div className="relative h-[440px] sm:h-[490px] lg:h-[560px]">
-        {slides.map((slide, idx) => (
-          <div
-            key={slide.id}
-            className={cn(
-              "absolute inset-0 transition-opacity duration-700",
-              idx === index ? "opacity-100" : "pointer-events-none opacity-0"
-            )}
+      <div className="relative h-[460px] sm:h-[510px] lg:h-[590px]">
+        {/* Background Image Crossfade + Subtle Ken Burns Zoom */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.id}
+            initial={{ opacity: 0.25, scale: 1.07 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ opacity: { duration: 0.75, ease: "easeOut" }, scale: { duration: 7.2, ease: "easeOut" } }}
+            className="absolute inset-0"
           >
             <Image
-              src={slide.imageUrl}
-              alt={`${slide.title} ${slide.highlightText || ""}`}
+              src={current.imageUrl}
+              alt={`${current.title} ${current.highlightText || ""}`}
               fill
-              priority={idx === 0}
+              priority={index === 0}
               className="object-cover object-center"
             />
-            {/* Refined dark editorial overlay on left for crisp text legibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#071F14]/90 via-[#071F14]/55 to-[#071F14]/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071F14]/70 via-transparent to-transparent" />
-          </div>
-        ))}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#071F14]/92 via-[#071F14]/58 to-[#071F14]/18" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071F14]/75 via-transparent to-transparent" />
+          </motion.div>
+        </AnimatePresence>
 
-        {/* Hero Copy & CTAs */}
+        {/* Staggered Editorial Text Reveal */}
         <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-12 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-100 backdrop-blur-sm">
-              BSR DEVELOPERS • VENTURES • FARMLANDS • CONSTRUCTIONS
-            </span>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`copy-${current.id}`}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={{
+                hidden: {},
+                visible: { transition: { staggerChildren: 0.08 } },
+                exit: { opacity: 0, y: -10, transition: { duration: 0.25 } },
+              }}
+              className="max-w-2xl"
+            >
+              <motion.span
+                variants={{
+                  hidden: { opacity: 0, y: 14 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: HERO_EASE } },
+                }}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-emerald-100 backdrop-blur-sm sm:text-xs"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-bsr-orange" />
+                BSR DEVELOPERS • RAJAHMUNDRY, ANDHRA PRADESH
+              </motion.span>
 
-            <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-white drop-shadow-sm sm:text-5xl lg:text-[54px]">
-              {current.title}{" "}
-              {current.highlightText ? (
-                <span className="relative inline-block text-[#FDE047]">
-                  {current.highlightText}
-                  <span
-                    className="mt-1 block h-1 w-full rounded-full bg-bsr-red"
-                    aria-hidden="true"
-                  />
-                </span>
-              ) : null}
-            </h1>
-
-            {current.subtitle ? (
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:text-lg">
-                {current.subtitle}
-              </p>
-            ) : null}
-
-            {/* Factual Brand Highlights (No unverified return claims) */}
-            {badges.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/95 sm:text-sm">
-                {badges.map((badge) => (
-                  <span key={badge} className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-bsr-orange" />
-                    {badge}
+              <motion.h1
+                variants={{
+                  hidden: { opacity: 0, y: 22 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.58, ease: HERO_EASE } },
+                }}
+                className="mt-4 font-display text-3xl font-bold leading-tight text-white drop-shadow-sm sm:text-5xl lg:text-[56px]"
+              >
+                {current.title}{" "}
+                {current.highlightText ? (
+                  <span className="relative inline-block text-[#FDE047]">
+                    {current.highlightText}
+                    <motion.span
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.65, delay: 0.3, ease: HERO_EASE }}
+                      className="mt-1 block h-1 w-full origin-left rounded-full bg-bsr-red"
+                      aria-hidden="true"
+                    />
                   </span>
-                ))}
-              </div>
-            )}
+                ) : null}
+              </motion.h1>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href={current.ctaLink || "/properties"}
-                className="inline-flex items-center gap-2 rounded-full bg-bsr-red px-6 py-3 text-sm font-bold text-white shadow-lg ring-2 ring-white/25 transition hover:bg-bsr-red-dark sm:px-7 sm:py-3.5 sm:text-base"
+              {current.subtitle ? (
+                <motion.p
+                  variants={{
+                    hidden: { opacity: 0, y: 16 },
+                    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: HERO_EASE } },
+                  }}
+                  className="mt-4 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:text-lg"
+                >
+                  {current.subtitle}
+                </motion.p>
+              ) : null}
+
+              {badges.length > 0 && (
+                <motion.div
+                  variants={{
+                    hidden: { opacity: 0, y: 12 },
+                    visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: HERO_EASE } },
+                  }}
+                  className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/95 sm:text-sm"
+                >
+                  {badges.map((badge) => (
+                    <span key={badge} className="inline-flex items-center gap-1.5">
+                      <ShieldCheck className="h-4 w-4 text-bsr-orange" />
+                      {badge}
+                    </span>
+                  ))}
+                </motion.div>
+              )}
+
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: HERO_EASE } },
+                }}
+                className="mt-7 flex flex-wrap items-center gap-3"
               >
-                {current.ctaText || "Explore Properties"}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href={current.secondaryCtaLink || "/contact"}
-                className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white hover:text-bsr-green sm:py-3.5 sm:text-base"
-              >
-                {current.secondaryCtaText || "Contact Us"}
-              </Link>
-            </div>
-          </div>
+                <Link
+                  href={current.ctaLink || "/properties"}
+                  className="group inline-flex items-center gap-2 rounded-full bg-bsr-red px-6 py-3 text-sm font-bold text-white shadow-lg ring-2 ring-white/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-bsr-red-dark hover:shadow-xl active:scale-[0.98] sm:px-7 sm:py-3.5 sm:text-base"
+                >
+                  {current.ctaText || "Explore Properties"}
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  href={current.secondaryCtaLink || "/contact"}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-bsr-green active:scale-[0.98] sm:py-3.5 sm:text-base"
+                >
+                  {current.secondaryCtaText || "Contact Us"}
+                </Link>
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Desktop Carousel Arrows */}
@@ -142,7 +191,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
               type="button"
               onClick={() => setIndex((prev) => (prev - 1 + slides.length) % slides.length)}
               aria-label="Previous slide"
-              className="absolute left-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:bg-bsr-red lg:flex"
+              className="absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-bsr-red lg:flex"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -150,14 +199,14 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
               type="button"
               onClick={() => setIndex((prev) => (prev + 1) % slides.length)}
               aria-label="Next slide"
-              className="absolute right-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:bg-bsr-red lg:flex"
+              className="absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-bsr-red lg:flex"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
           </>
         )}
 
-        {/* Bottom Center Carousel Indicators (Matching Reference 3) */}
+        {/* Animated Carousel Indicators */}
         {slides.length > 1 && (
           <div className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 sm:bottom-14">
             {slides.map((s, idx) => (
@@ -167,10 +216,10 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
                 onClick={() => setIndex(idx)}
                 aria-label={`View slide ${idx + 1}`}
                 className={cn(
-                  "h-3 rounded-full transition-all",
+                  "h-2.5 rounded-full transition-all duration-300",
                   idx === index
-                    ? "w-7 bg-bsr-red ring-2 ring-white"
-                    : "w-3 bg-white/80 hover:bg-white"
+                    ? "w-8 bg-bsr-red ring-2 ring-white"
+                    : "w-2.5 bg-white/75 hover:bg-white"
                 )}
               />
             ))}

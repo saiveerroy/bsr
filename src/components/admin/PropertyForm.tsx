@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { AlertCircle, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircle, Loader2, Percent, Plus, Save, SlidersHorizontal, Trash2 } from "lucide-react";
 import { FileUploadField } from "@/components/admin/FileUploadField";
 import { slugify } from "@/lib/format";
 
@@ -34,6 +34,18 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
     fullAddress: String(initialData?.fullAddress || ""),
     mapUrl: String(initialData?.mapUrl || ""),
     price: Number(initialData?.price || 0),
+    originalPrice:
+      initialData?.originalPrice !== null && initialData?.originalPrice !== undefined
+        ? String(initialData.originalPrice)
+        : "",
+    discountedPrice:
+      initialData?.discountedPrice !== null && initialData?.discountedPrice !== undefined
+        ? String(initialData.discountedPrice)
+        : "",
+    pricingMode: String(initialData?.pricingMode || "STARTING"),
+    isNegotiable: Boolean(initialData?.isNegotiable),
+    priceOnRequest: Boolean(initialData?.priceOnRequest),
+    specialOfferLabel: String(initialData?.specialOfferLabel || ""),
     priceUnit: String(initialData?.priceUnit || "Total"),
     area: Number(initialData?.area || 0),
     areaUnit: String(initialData?.areaUnit || "Sq. Yds"),
@@ -92,6 +104,19 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
       ? (initialData.nearbyLandmarks as Array<{ name: string; distance: string }>)
       : [{ name: "", distance: "" }]
   );
+  const [customVariations, setCustomVariations] = useState<
+    Array<{ name: string; value: string; area: string; price: string; status: string }>
+  >(
+    Array.isArray(initialData?.customVariations)
+      ? (initialData.customVariations as Array<Record<string, unknown>>).map((v) => ({
+          name: String(v?.name || ""),
+          value: String(v?.value || ""),
+          area: String(v?.area || ""),
+          price: String(v?.price || ""),
+          status: String(v?.status || "Available"),
+        }))
+      : []
+  );
 
   useEffect(() => {
     Promise.all([
@@ -126,8 +151,13 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
     setSaving(true);
 
     try {
+      const origNum = form.originalPrice.trim() ? Number(form.originalPrice) : null;
+      const discNum = form.discountedPrice.trim() ? Number(form.discountedPrice) : null;
       const payload = {
         ...form,
+        originalPrice: origNum && Number.isFinite(origNum) && origNum > 0 ? origNum : null,
+        discountedPrice: discNum && Number.isFinite(discNum) && discNum > 0 ? discNum : null,
+        specialOfferLabel: form.specialOfferLabel.trim() || null,
         bedrooms: form.bedrooms ? Number(form.bedrooms) : null,
         bathrooms: form.bathrooms ? Number(form.bathrooms) : null,
         floors: form.floors ? Number(form.floors) : null,
@@ -138,6 +168,15 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
         categoryDetails,
         specifications: specs.filter((s) => s.label.trim() && s.value.trim()),
         nearbyLandmarks: landmarks.filter((l) => l.name.trim() && l.distance.trim()),
+        customVariations: customVariations
+          .filter((v) => v.name.trim() && v.value.trim())
+          .map((v) => ({
+            name: v.name.trim(),
+            value: v.value.trim(),
+            area: v.area.trim() || undefined,
+            price: v.price.trim() || undefined,
+            status: v.status.trim() || undefined,
+          })),
       };
 
       const url =
@@ -259,7 +298,7 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
               className="input-bsr"
-              placeholder="e.g. Mokila, Shadnagar, Adibatla"
+              placeholder="e.g. Rajahmundry, East Godavari"
             />
           </div>
 
@@ -273,14 +312,14 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">Price (INR) *</label>
+            <label className="mb-1 block text-xs font-semibold">Base / Starting Price (INR)</label>
             <input
               type="number"
-              required
               min={0}
               value={form.price}
               onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
               className="input-bsr"
+              placeholder="0 if Price on Request"
             />
           </div>
 
@@ -295,6 +334,21 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
               <option value="Sq. Yd">Per Sq. Yard</option>
               <option value="Sq. Ft">Per Sq. Ft</option>
               <option value="Acre">Per Acre</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Pricing Mode</label>
+            <select
+              value={form.pricingMode}
+              onChange={(e) => setForm({ ...form, pricingMode: e.target.value })}
+              className="input-bsr"
+            >
+              <option value="STARTING">Starting Price</option>
+              <option value="FIXED">Fixed Price</option>
+              <option value="DISCOUNT">Discount-Based Offer</option>
+              <option value="NEGOTIABLE">Negotiable</option>
+              <option value="PRICE_ON_REQUEST">Price on Request</option>
             </select>
           </div>
 
@@ -438,10 +492,94 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
         </div>
       </div>
 
+      {/* Discount & Pricing Model Configuration */}
+      <div className="rounded-2xl border border-orange-200 bg-orange-50/40 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Percent className="h-4 w-4 text-bsr-orange" />
+            <h2 className="text-base font-bold text-bsr-green">
+              2. Discount &amp; Pricing Model Configuration
+            </h2>
+          </div>
+          {(() => {
+            const orig = Number(form.originalPrice || 0);
+            const disc = Number(form.discountedPrice || 0);
+            if (orig > 0 && disc > 0 && orig > disc && !form.priceOnRequest) {
+              const pct = Math.round(((orig - disc) / orig) * 100);
+              return (
+                <span className="rounded-full bg-bsr-red px-3 py-1 text-xs font-bold text-white">
+                  Live Preview: {pct}% OFF
+                </span>
+              );
+            }
+            return (
+              <span className="text-[11px] font-medium text-bsr-muted">
+                No discount badge shown unless Original &gt; Discounted
+              </span>
+            );
+          })()}
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Original Price (INR, optional)</label>
+            <input
+              type="number"
+              min={0}
+              value={form.originalPrice}
+              onChange={(e) => setForm({ ...form, originalPrice: e.target.value })}
+              placeholder="Leave blank if no discount"
+              className="input-bsr"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Discounted Offer Price (INR)</label>
+            <input
+              type="number"
+              min={0}
+              value={form.discountedPrice}
+              onChange={(e) => setForm({ ...form, discountedPrice: e.target.value })}
+              placeholder="Must be less than original"
+              className="input-bsr"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Special Offer Label (optional)</label>
+            <input
+              value={form.specialOfferLabel}
+              onChange={(e) => setForm({ ...form, specialOfferLabel: e.target.value })}
+              placeholder="e.g. Limited Period Offer"
+              className="input-bsr"
+            />
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-6">
+          <label className="flex items-center gap-2 text-xs font-semibold text-bsr-dark">
+            <input
+              type="checkbox"
+              checked={form.isNegotiable}
+              onChange={(e) => setForm({ ...form, isNegotiable: e.target.checked })}
+              className="h-4 w-4 rounded text-bsr-green"
+            />
+            Negotiable Price
+          </label>
+          <label className="flex items-center gap-2 text-xs font-semibold text-bsr-dark">
+            <input
+              type="checkbox"
+              checked={form.priceOnRequest}
+              onChange={(e) => setForm({ ...form, priceOnRequest: e.target.checked })}
+              className="h-4 w-4 rounded text-bsr-orange"
+            />
+            Price on Request (Hides amount publicly)
+          </label>
+        </div>
+      </div>
+
       {/* Dynamic Category-Specific Fields */}
       <div className="rounded-2xl border border-emerald-200 bg-bsr-green-soft/40 p-6">
         <h2 className="text-base font-bold text-bsr-green">
-          2. Dynamic Category Fields ({activeCategorySlug.toUpperCase()})
+          3. Dynamic Category Fields ({activeCategorySlug.toUpperCase()})
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {activeCategorySlug === "plots" && (
@@ -451,6 +589,24 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
                 <input
                   value={categoryDetails.pricePerSqYd || ""}
                   onChange={(e) => setCatDetail("pricePerSqYd", e.target.value)}
+                  className="input-bsr"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Plot Dimensions</label>
+                <input
+                  value={categoryDetails.plotDimensions || ""}
+                  onChange={(e) => setCatDetail("plotDimensions", e.target.value)}
+                  placeholder="e.g. 30 x 50 ft"
+                  className="input-bsr"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Available Plot Numbers</label>
+                <input
+                  value={categoryDetails.availablePlotNumbers || ""}
+                  onChange={(e) => setCatDetail("availablePlotNumbers", e.target.value)}
+                  placeholder="e.g. 12, 15, 24"
                   className="input-bsr"
                 />
               </div>
@@ -490,6 +646,15 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
                 <input
                   value={categoryDetails.floorNumber || ""}
                   onChange={(e) => setCatDetail("floorNumber", e.target.value)}
+                  className="input-bsr"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Floor Selection Options</label>
+                <input
+                  value={categoryDetails.floorSelection || ""}
+                  onChange={(e) => setCatDetail("floorSelection", e.target.value)}
+                  placeholder="e.g. 1st–5th Floors Available"
                   className="input-bsr"
                 />
               </div>
@@ -547,6 +712,15 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
                 />
               </div>
               <div>
+                <label className="mb-1 block text-xs font-semibold">Land Parcel Size</label>
+                <input
+                  value={categoryDetails.landParcelSize || ""}
+                  onChange={(e) => setCatDetail("landParcelSize", e.target.value)}
+                  placeholder="e.g. 0.5 Acre / 1 Acre Parcels"
+                  className="input-bsr"
+                />
+              </div>
+              <div>
                 <label className="mb-1 block text-xs font-semibold">Soil Details</label>
                 <input
                   value={categoryDetails.soilDetails || ""}
@@ -583,9 +757,116 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
         </div>
       </div>
 
+      {/* Property Variations ("Others") & Custom Attributes */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-bsr-green" />
+            <div>
+              <h2 className="text-base font-bold text-bsr-green">
+                4. Property Variations (&ldquo;Others&rdquo;) &amp; Custom Attributes
+              </h2>
+              <p className="text-xs text-bsr-muted">
+                Define plot dimensions, plot numbers, BHK options, floors, or custom parcel attributes.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setCustomVariations((prev) => [
+                ...prev,
+                { name: "", value: "", area: "", price: "", status: "Available" },
+              ])
+            }
+            className="btn-bsr-outline px-3 py-1.5 text-xs"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add Variation Row
+          </button>
+        </div>
+
+        {customVariations.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-slate-200 bg-bsr-bg px-4 py-4 text-xs text-bsr-muted">
+            No custom variations added yet. Click &ldquo;Add Variation Row&rdquo; to configure plot sizes, BHK units, floors, or parcel options.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {customVariations.map((row, i) => (
+              <div
+                key={i}
+                className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-bsr-bg/60 p-3 sm:grid-cols-12"
+              >
+                <input
+                  placeholder="Attribute (e.g. Plot Dimensions)"
+                  value={row.name}
+                  onChange={(e) => {
+                    const next = [...customVariations];
+                    next[i].name = e.target.value;
+                    setCustomVariations(next);
+                  }}
+                  className="input-bsr sm:col-span-3"
+                />
+                <input
+                  placeholder="Option / Value (e.g. 30x50 ft)"
+                  value={row.value}
+                  onChange={(e) => {
+                    const next = [...customVariations];
+                    next[i].value = e.target.value;
+                    setCustomVariations(next);
+                  }}
+                  className="input-bsr sm:col-span-3"
+                />
+                <input
+                  placeholder="Area (optional)"
+                  value={row.area}
+                  onChange={(e) => {
+                    const next = [...customVariations];
+                    next[i].area = e.target.value;
+                    setCustomVariations(next);
+                  }}
+                  className="input-bsr sm:col-span-2"
+                />
+                <input
+                  placeholder="Price (optional)"
+                  value={row.price}
+                  onChange={(e) => {
+                    const next = [...customVariations];
+                    next[i].price = e.target.value;
+                    setCustomVariations(next);
+                  }}
+                  className="input-bsr sm:col-span-2"
+                />
+                <div className="flex items-center gap-1.5 sm:col-span-2">
+                  <input
+                    placeholder="Status"
+                    value={row.status}
+                    onChange={(e) => {
+                      const next = [...customVariations];
+                      next[i].status = e.target.value;
+                      setCustomVariations(next);
+                    }}
+                    className="input-bsr flex-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCustomVariations((prev) => prev.filter((_, idx) => idx !== i))
+                    }
+                    className="rounded-lg border border-red-200 bg-white p-2 text-bsr-red hover:bg-red-50"
+                    title="Remove variation"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Overview, Description & Amenities */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-        <h2 className="text-base font-bold text-bsr-green">3. Description, Specs &amp; Amenities</h2>
+        <h2 className="text-base font-bold text-bsr-green">5. Description, Specs &amp; Amenities</h2>
         <div>
           <label className="mb-1 block text-xs font-semibold">Short Overview</label>
           <textarea
@@ -718,7 +999,7 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
       {/* Media, Documents & Plans */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
         <h2 className="text-base font-bold text-bsr-green">
-          4. Images, Video, Brochure, Floor Plan &amp; Layout Plan
+          6. Images, Video, Brochure, Floor Plan &amp; Layout Plan
         </h2>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -835,7 +1116,7 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
 
       {/* Visibility & SEO */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-        <h2 className="text-base font-bold text-bsr-green">5. Publishing &amp; SEO Metadata</h2>
+        <h2 className="text-base font-bold text-bsr-green">7. Publishing &amp; SEO Metadata</h2>
         <div className="flex flex-wrap gap-6">
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input

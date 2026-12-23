@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CalendarCheck, CheckCircle2, MapPin, Phone } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/site-data";
+import { DEMO_PROPERTIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { SiteVisitForm } from "@/components/SiteVisitForm";
 import { buildTelUrl } from "@/lib/format";
 
@@ -19,14 +20,21 @@ export default async function SiteVisitPage({
   searchParams: Promise<{ propertyId?: string }>;
 }) {
   const { propertyId } = await searchParams;
+  const demoList = DEMO_PROPERTIES.map((p) => ({
+    id: p.id,
+    title: p.title,
+    location: p.location,
+  }));
   const [properties, settings] = await Promise.all([
-    prisma.property
-      .findMany({
-        where: { isPublished: true, isArchived: false },
-        select: { id: true, title: true, location: true },
-        orderBy: { title: "asc" },
-      })
-      .catch(() => []),
+    hasLiveDatabaseConfig()
+      ? prisma.property
+          .findMany({
+            where: { isPublished: true, isArchived: false },
+            select: { id: true, title: true, location: true },
+            orderBy: { title: "asc" },
+          })
+          .catch(() => demoList)
+      : Promise.resolve(demoList),
     getSiteSettings(),
   ]);
 

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Calendar, CheckCircle2, Download, MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { DEMO_PROJECTS, DEMO_PROPERTIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { PropertyCard } from "@/components/PropertyCard";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { formatDate, humanizeEnum, statusBadgeStyle } from "@/lib/format";
@@ -15,18 +16,31 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await prisma.project.findUnique({
-    where: { slug },
-    include: {
-      properties: {
-        where: { isPublished: true, isArchived: false },
-        include: {
-          category: true,
-          images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
-        },
-      },
-    },
-  });
+  const fallbackProject = () => {
+    const found = DEMO_PROJECTS.find((p) => p.slug === slug);
+    if (!found) return null;
+    return {
+      ...found,
+      properties: DEMO_PROPERTIES.filter((prop) => prop.projectId === found.id),
+    };
+  };
+
+  const project = hasLiveDatabaseConfig()
+    ? await prisma.project
+        .findUnique({
+          where: { slug },
+          include: {
+            properties: {
+              where: { isPublished: true, isArchived: false },
+              include: {
+                category: true,
+                images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+              },
+            },
+          },
+        })
+        .catch(() => fallbackProject())
+    : fallbackProject();
 
   if (!project || !project.isPublished || project.isArchived) {
     notFound();

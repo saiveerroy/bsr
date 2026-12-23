@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CheckCircle2, ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { DEMO_SERVICES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { DynamicIcon } from "@/components/DynamicIcon";
 
@@ -14,7 +15,11 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = await prisma.service.findUnique({ where: { slug } });
+  const service = hasLiveDatabaseConfig()
+    ? await prisma.service
+        .findUnique({ where: { slug } })
+        .catch(() => DEMO_SERVICES.find((s) => s.slug === slug) || null)
+    : DEMO_SERVICES.find((s) => s.slug === slug) || null;
   if (!service || !service.isActive) notFound();
 
   const features = Array.isArray(service.features) ? (service.features as string[]) : [];

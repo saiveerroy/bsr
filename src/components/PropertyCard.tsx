@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   BedDouble,
@@ -13,7 +14,7 @@ import {
   Maximize2,
   Tag,
 } from "lucide-react";
-import { cn, formatPrice, humanizeEnum, statusBadgeStyle } from "@/lib/format";
+import { cn, humanizeEnum, resolvePropertyPricing, statusBadgeStyle } from "@/lib/format";
 
 export type PropertyCardItem = {
   id: string;
@@ -21,6 +22,12 @@ export type PropertyCardItem = {
   slug: string;
   location: string;
   price: number;
+  originalPrice?: number | null;
+  discountedPrice?: number | null;
+  pricingMode?: string | null;
+  isNegotiable?: boolean;
+  priceOnRequest?: boolean;
+  specialOfferLabel?: string | null;
   priceUnit: string;
   area: number;
   areaUnit: string;
@@ -51,6 +58,8 @@ export function PropertyCard({
     property.images?.[0]?.url ||
     "/images/hero-villa.jpg";
 
+  const pricing = resolvePropertyPricing(property);
+
   const handleToggleSave = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -77,7 +86,7 @@ export function PropertyCard({
 
   if (layout === "list") {
     return (
-      <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover sm:flex-row">
+      <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover sm:flex-row">
         <Link
           href={`/properties/${property.slug}`}
           className="relative h-56 w-full shrink-0 overflow-hidden bg-slate-100 sm:h-auto sm:w-72"
@@ -86,7 +95,7 @@ export function PropertyCard({
             src={primaryImage}
             alt={property.title}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-bsr-green px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
@@ -100,6 +109,11 @@ export function PropertyCard({
             >
               {humanizeEnum(property.status)}
             </span>
+            {pricing.offerBadge ? (
+              <span className="rounded-full bg-bsr-orange px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+                {pricing.offerBadge}
+              </span>
+            ) : null}
           </div>
         </Link>
 
@@ -109,7 +123,7 @@ export function PropertyCard({
               <div>
                 <Link
                   href={`/properties/${property.slug}`}
-                  className="line-clamp-1 text-lg font-bold text-bsr-dark transition group-hover:text-bsr-green"
+                  className="line-clamp-1 text-lg font-bold text-bsr-dark transition-colors group-hover:text-bsr-green"
                 >
                   {property.title}
                 </Link>
@@ -118,22 +132,23 @@ export function PropertyCard({
                   <span className="line-clamp-1">{property.location}</span>
                 </p>
               </div>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.85 }}
                 onClick={handleToggleSave}
                 aria-label={saved ? "Remove from saved properties" : "Save property"}
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors",
                   saved
                     ? "border-bsr-red bg-red-50 text-bsr-red"
                     : "border-slate-200 text-slate-400 hover:border-bsr-red hover:text-bsr-red"
                 )}
               >
                 <Heart className={cn("h-4 w-4", saved && "fill-current")} />
-              </button>
+              </motion.button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-bsr-dark">
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-medium text-bsr-dark">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-bsr-bg px-2.5 py-1.5">
                 <Maximize2 className="h-3.5 w-3.5 text-bsr-green" />
                 {property.area.toLocaleString("en-IN")} {property.areaUnit}
@@ -159,21 +174,33 @@ export function PropertyCard({
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-wider text-bsr-muted">
-                Starting Price
+                {pricing.label}
               </p>
-              <p className="text-xl font-extrabold text-bsr-red">
-                {formatPrice(property.price, property.priceUnit)}
-              </p>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <p className="text-xl font-extrabold text-bsr-red">
+                  {pricing.displayPrice}
+                </p>
+                {pricing.originalDisplay ? (
+                  <span className="text-xs font-medium text-slate-400 line-through">
+                    {pricing.originalDisplay}
+                  </span>
+                ) : null}
+                {pricing.discountPercent ? (
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                    {pricing.discountPercent}% OFF
+                  </span>
+                ) : null}
+              </div>
             </div>
             <Link
               href={`/properties/${property.slug}`}
-              className="btn-bsr-green px-4 py-2 text-xs sm:text-sm"
+              className="btn-bsr-green group/btn px-4 py-2 text-xs sm:text-sm"
             >
               View Details
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
             </Link>
           </div>
         </div>
@@ -182,7 +209,7 @@ export function PropertyCard({
   }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-card-hover">
       {/* Property Image */}
       <Link
         href={`/properties/${property.slug}`}
@@ -192,9 +219,9 @@ export function PropertyCard({
           src={primaryImage}
           alt={property.title}
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent transition-opacity duration-300 group-hover:from-black/65" />
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span className="rounded-full bg-bsr-green/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
@@ -205,21 +232,27 @@ export function PropertyCard({
               Featured
             </span>
           ) : null}
+          {pricing.offerBadge ? (
+            <span className="rounded-full bg-bsr-red px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+              {pricing.offerBadge}
+            </span>
+          ) : null}
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.82 }}
           onClick={handleToggleSave}
           aria-label={saved ? "Remove from saved properties" : "Save property"}
           className={cn(
-            "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition",
+            "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors",
             saved ? "text-bsr-red" : "text-slate-500 hover:text-bsr-red"
           )}
         >
           <Heart className={cn("h-4 w-4", saved && "fill-current")} />
-        </button>
+        </motion.button>
 
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
           <span
             className={cn(
               "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-sm",
@@ -228,9 +261,21 @@ export function PropertyCard({
           >
             {humanizeEnum(property.status)}
           </span>
-          <span className="rounded-lg bg-white/95 px-2.5 py-1 text-xs font-extrabold text-bsr-red shadow-sm">
-            {formatPrice(property.price, property.priceUnit)}
-          </span>
+          <div className="flex flex-col items-end rounded-lg bg-white/95 px-2.5 py-1 text-right shadow-sm backdrop-blur-sm">
+            {pricing.originalDisplay ? (
+              <span className="text-[10px] font-medium leading-none text-slate-400 line-through">
+                {pricing.originalDisplay}
+              </span>
+            ) : null}
+            <span className="flex items-center gap-1 text-xs font-extrabold leading-tight text-bsr-red">
+              {pricing.displayPrice}
+              {pricing.discountPercent ? (
+                <span className="rounded bg-emerald-100 px-1 py-0.5 text-[9px] font-bold text-emerald-700">
+                  -{pricing.discountPercent}%
+                </span>
+              ) : null}
+            </span>
+          </div>
         </div>
       </Link>
 
@@ -238,7 +283,7 @@ export function PropertyCard({
       <div className="flex flex-1 flex-col p-4">
         <Link
           href={`/properties/${property.slug}`}
-          className="line-clamp-2 text-base font-bold leading-snug text-bsr-dark transition group-hover:text-bsr-green"
+          className="line-clamp-2 text-base font-bold leading-snug text-bsr-dark transition-colors group-hover:text-bsr-green"
         >
           {property.title}
         </Link>
@@ -274,14 +319,18 @@ export function PropertyCard({
 
         <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
           <span className="text-xs font-medium text-bsr-muted">
-            {property.facing ? `${property.facing} Facing` : property.category.name}
+            {pricing.isNegotiable
+              ? "Negotiable"
+              : property.facing
+                ? `${property.facing} Facing`
+                : property.category.name}
           </span>
           <Link
             href={`/properties/${property.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-bsr-green-soft px-3.5 py-1.5 text-xs font-bold text-bsr-green transition hover:bg-bsr-green hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-bsr-green-soft px-3.5 py-1.5 text-xs font-bold text-bsr-green transition-all duration-200 hover:bg-bsr-green hover:text-white active:scale-95"
           >
             View Details
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </div>
       </div>

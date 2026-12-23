@@ -1,72 +1,95 @@
-# BSR Developers — Production Deployment & Operations Guide
+# BSR Developers — Vercel Production Deployment Guide
 
-## 1. Recommended Production Infrastructure
-
-- **Application Host:** Vercel, AWS ECS / Amplify, Railway, Render, or a hardened Linux VPS with Node.js 22+ and PM2/Nginx.
-- **PostgreSQL Database:** Managed PostgreSQL 16 (AWS RDS, Neon, Supabase, or DigitalOcean Managed PostgreSQL) with SSL enabled (`?sslmode=require`).
-- **Object Storage:** AWS S3 or Cloudflare R2 bucket configured via `S3_*` environment variables so uploaded property images, floor plans, layout plans, and brochures persist across stateless container deployments.
+This project is pre-configured for **Vercel** (`vercel.json` pinned to Mumbai `bom1` region for low latency in India, `postinstall: "prisma generate"`, and native **Vercel Blob** + **PostgreSQL** support).
 
 ---
 
-## 2. Production Environment Checklist
+## Step 1 — Import Your Repository in Vercel
 
-Set all required secrets in your hosting provider's secret manager (never commit `.env`):
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Yes | Production PostgreSQL connection string |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Canonical domain (`https://bsrdevelopers.com`) for sitemap & OG tags |
-| `SESSION_SECRET` | Yes | Strong 64-char random hex string (`openssl rand -hex 32`) |
-| `SEED_ADMIN_EMAIL` | Initial Setup | Bootstrap Super Admin email (remove/rotate after first seed) |
-| `SEED_ADMIN_PASSWORD` | Initial Setup | Strong initial Super Admin password |
-| `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL` | Recommended | Cloud image & brochure uploads |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional | Enhanced Google Maps integration |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Optional | Transactional email & password resets |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional | Google Analytics 4 |
-| `GOOGLE_SITE_VERIFICATION` | Optional | Google Search Console verification meta tag |
+1. Push the latest commit from `c:\bsr` to your GitHub repo (`saiveerroy/bsr`).
+2. Open [vercel.com/new](https://vercel.com/new) and click **Import** on `saiveerroy/bsr`.
+3. Keep the detected **Next.js** preset:
+   - **Build Command:** `npm run build` (runs `prisma generate && next build`)
+   - **Install Command:** `npm install`
 
 ---
 
-## 3. Database Migration & Initial Production Bootstrap
+## Step 2 — Connect Managed PostgreSQL (Required)
 
-```bash
-# 1. Generate Prisma Client
-npx prisma generate
+Vercel serverless functions cannot use a local filesystem database. Attach a managed PostgreSQL database:
 
-# 2. Apply schema to production PostgreSQL
-npx prisma migrate deploy
-# (or `npx prisma db push` for initial schema creation)
+1. In your Vercel Project, go to the **Storage** tab -> **Create Database**.
+2. Choose **Neon** (recommended), **Prisma Postgres**, or **Supabase** from the Vercel Marketplace.
+3. Click **Connect to Project** — Vercel automatically adds `DATABASE_URL` to your project's Environment Variables.
+   - *Tip:* If your provider gives a pooled connection URL (PgBouncer / `-pooler`), make sure `?pgbouncer=true` is included in `DATABASE_URL` (Neon & Supabase pooled URLs include it automatically).
 
-# 3. Seed Roles, Permissions, Categories, Services & initial Super Admin
+---
+
+## Step 3 — Connect Vercel Blob Storage (Recommended for Image & PDF Uploads)
+
+Vercel's serverless filesystem is read-only, so property images, floor plans, layout plans, and brochures must use cloud object storage:
+
+1. In your Vercel Project, open **Storage** -> **Create Database / Store** -> **Blob**.
+2. Click **Connect to Project**.
+3. Vercel automatically injects `BLOB_READ_WRITE_TOKEN`. The Admin upload endpoints (`/api/upload`) detect this automatically and store all uploaded files in Vercel Blob with magic-byte validation.
+   - *(Alternative: configure `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and `S3_PUBLIC_BASE_URL` for AWS S3 or Cloudflare R2.)*
+
+---
+
+## Step 4 — Configure Vercel Environment Variables
+
+In **Vercel Project -> Settings -> Environment Variables**, add the following for **Production** (and Preview if desired):
+
+| Variable | Example / Notes |
+|---|---|
+| `DATABASE_URL` | Auto-injected by Neon / Supabase / Prisma Postgres (must be PostgreSQL) |
+| `BLOB_READ_WRITE_TOKEN` | Auto-injected by Vercel Blob (for image & brochure uploads) |
+| `NEXT_PUBLIC_SITE_URL` | `https://your-project.vercel.app` (or your custom domain `https://bsrdevelopers.com`) |
+| `SESSION_SECRET` | Generate a strong 64-char random secret (never reuse the placeholder) |
+| `SEED_ADMIN_NAME` | `BSR Super Admin` |
+| `SEED_ADMIN_EMAIL` | Your official Super Admin email |
+| `SEED_ADMIN_PASSWORD` | Strong production password (min 12 chars) |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | *(Optional)* Google Analytics 4 ID (`G-XXXXXXXXXX`) |
+| `GOOGLE_SITE_VERIFICATION` | *(Optional)* Google Search Console token |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | *(Optional)* For automated password reset emails |
+
+---
+
+## Step 5 — Push Schema & Seed Your Live PostgreSQL Database (One-Time)
+
+Once your Vercel PostgreSQL database is created, run these commands once from your local machine (`c:\bsr`) pointing to your **production** `DATABASE_URL`:
+
+```powershell
+# PowerShell — set your production PostgreSQL URL temporarily in this terminal session
+$env:DATABASE_URL="YOUR_PRODUCTION_POSTGRES_URL_FROM_VERCEL"
+$env:SEED_ADMIN_EMAIL="admin@yourdomain.com"
+$env:SEED_ADMIN_PASSWORD="YourStrongProductionPassword!2026"
+
+# Push all 22 tables & indexes to production PostgreSQL
+npx prisma db push
+
+# Seed RBAC roles, permissions, categories, services, and your Super Admin account
 npm run db:seed
 ```
 
-After logging in as Super Admin at `/admin/login`:
-1. Remove or unpublish `(Sample)` listings and enter verified live properties.
-2. Update `/admin/settings` with real company contact details.
-3. Update `/admin/users` to create individual accounts for Sales Executives and Content Managers and rotate initial passwords.
+*(Note: If Neon gives you both a pooled `DATABASE_URL` and a `DATABASE_URL_UNPOOLED` / `DIRECT_URL`, use the unpooled/direct URL for `npx prisma db push`, and keep the pooled URL in Vercel Environment Variables.)*
 
 ---
 
-## 4. Database Backup Configuration
+## Step 6 — Redeploy & First Admin Login
 
-Configure automated daily snapshots on your managed PostgreSQL provider, or schedule automated `pg_dump` backups:
+1. Trigger a **Redeploy** in Vercel after setting environment variables and pushing the schema.
+2. Open `https://your-domain.vercel.app/admin/login` and sign in with your `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
+3. Inside the Admin Panel:
+   - Go to **Settings** (`/admin/settings`) -> Enter real BSR Developers phone numbers, WhatsApp, office address, Google Maps embed URL, and verify that **Vercel Blob Storage** shows `Configured`.
+   - Go to **Website Content** (`/admin/content`) -> Customize About Us, leadership team, footer, and legal pages.
+   - Go to **Property Management** (`/admin/properties`) -> Unpublish or replace `(Sample)` records with verified live BSR Developers properties.
 
+---
+
+## Database Backups
+
+Enable automated point-in-time recovery / daily snapshots in Neon, Supabase, or Prisma Postgres. For manual backups:
 ```bash
-# Daily compressed PostgreSQL backup (cron example: 02:00 AM daily)
-0 2 * * * pg_dump "$DATABASE_URL" --format=custom --no-owner --file="/backups/bsr_$(date +\%Y\%m\%d).dump"
-
-# Restore from backup
-pg_restore --clean --if-exists --no-owner --dbname="$DATABASE_URL" /backups/bsr_YYYYMMDD.dump
+pg_dump "$DATABASE_URL" --format=custom --no-owner --file="bsr_backup.dump"
 ```
-
----
-
-## 5. Security Hardening Summary
-
-- **Separate Session Domains:** Admin sessions (`bsr_admin_session`) and Customer sessions (`bsr_customer_session`) are stored in separate PostgreSQL tables with HMAC-SHA256 hashed opaque tokens and HTTP-only, SameSite=Lax, Secure cookies.
-- **RBAC Enforcement:** Every Admin API route enforces granular role permissions server-side (`401`/`403`) independent of UI visibility.
-- **File Upload Validation:** Server validates MIME type, extension, max file size, and binary magic bytes (JPEG, PNG, WebP, PDF) before storing files.
-- **Spam & Brute-Force Protection:** Sliding-window IP rate limiting + hidden honeypot fields on enquiry, site visit, and authentication endpoints.
-- **HTTP Security Headers:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `Permissions-Policy` configured in `next.config.ts`.
-- **Audit Logging:** Login, logout, property CRUD, project CRUD, lead updates, site visit updates, setting modifications, and user changes are recorded in `AuditLog`.

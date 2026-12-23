@@ -5,17 +5,17 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Archive,
+  Building2,
   CheckCircle2,
   Edit,
   Eye,
   EyeOff,
-  Loader2,
   Plus,
   Search,
   Star,
   Trash2,
 } from "lucide-react";
-import { formatPrice, humanizeEnum, statusBadgeStyle } from "@/lib/format";
+import { resolvePropertyPricing, statusBadgeStyle } from "@/lib/format";
 
 type AdminProp = {
   id: string;
@@ -24,6 +24,12 @@ type AdminProp = {
   location: string;
   price: number;
   priceUnit: string;
+  originalPrice?: number | null;
+  discountedPrice?: number | null;
+  pricingMode?: string | null;
+  isNegotiable?: boolean;
+  priceOnRequest?: boolean;
+  specialOfferLabel?: string | null;
   area: number;
   areaUnit: string;
   availableUnits: number | null;
@@ -108,6 +114,25 @@ export default function AdminPropertiesPage() {
         </div>
       )}
 
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-bsr-green-soft/60 px-4 py-3 text-xs">
+        <div className="flex items-center gap-2.5 text-bsr-green">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-bsr-green text-white">
+            <Building2 className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="font-bold">
+              {items.length} Listings Managed — Ready for 8 Initial Listings &amp; Scalable Growth
+            </p>
+            <p className="text-[11px] text-bsr-muted">
+              Supports discount-based pricing (shown only when valid) and custom property variations (&ldquo;Others&rdquo;).
+            </p>
+          </div>
+        </div>
+        <span className="rounded-full bg-white px-3 py-1 font-bold text-bsr-green shadow-sm">
+          {items.filter((i) => i.isPublished).length} Published
+        </span>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -130,8 +155,18 @@ export default function AdminPropertiesPage() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-7 w-7 animate-spin text-bsr-green" />
+          <div className="divide-y divide-slate-100 p-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-4 py-3">
+                <div className="skeleton-shimmer h-12 w-16 rounded-lg" />
+                <div className="flex-1 space-y-2">
+                  <div className="skeleton-shimmer h-3.5 w-1/3 rounded" />
+                  <div className="skeleton-shimmer h-2.5 w-1/5 rounded" />
+                </div>
+                <div className="skeleton-shimmer hidden h-5 w-20 rounded-full sm:block" />
+                <div className="skeleton-shimmer h-6 w-24 rounded-full" />
+              </div>
+            ))}
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 text-center text-sm text-bsr-muted">No properties found.</div>
@@ -149,8 +184,10 @@ export default function AdminPropertiesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {items.map((p) => (
-                  <tr key={p.id} className="hover:bg-bsr-bg/50">
+                {items.map((p) => {
+                  const pricing = resolvePropertyPricing(p);
+                  return (
+                  <tr key={p.id} className="transition-colors hover:bg-bsr-bg/70">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
@@ -169,7 +206,19 @@ export default function AdminPropertiesPage() {
                     </td>
                     <td className="px-4 py-3 font-semibold text-bsr-green">{p.category.name}</td>
                     <td className="px-4 py-3">
-                      <p className="font-bold text-bsr-red">{formatPrice(p.price, p.priceUnit)}</p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-bsr-red">{pricing.displayPrice}</span>
+                        {pricing.originalDisplay && (
+                          <span className="text-[11px] text-slate-400 line-through">
+                            {pricing.originalDisplay}
+                          </span>
+                        )}
+                        {pricing.discountPercent !== null && (
+                          <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-bsr-orange">
+                            {pricing.discountPercent}% OFF
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[11px] text-bsr-muted">
                         {p.area} {p.areaUnit} • {p.availableUnits ?? 0} units
                       </p>
@@ -252,7 +301,8 @@ export default function AdminPropertiesPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Calendar, Download, MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { DEMO_PROJECTS, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { formatDate, humanizeEnum, statusBadgeStyle } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -21,13 +22,15 @@ export default async function ProjectsPage({
   const { status } = await searchParams;
   const activeTab = status?.toUpperCase() || "ALL";
 
-  const allProjects = await prisma.project
-    .findMany({
-      where: { isPublished: true, isArchived: false },
-      include: { _count: { select: { properties: true } } },
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-    })
-    .catch(() => []);
+  const allProjects = hasLiveDatabaseConfig()
+    ? await prisma.project
+        .findMany({
+          where: { isPublished: true, isArchived: false },
+          include: { _count: { select: { properties: true } } },
+          orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        })
+        .catch(() => DEMO_PROJECTS)
+    : DEMO_PROJECTS;
 
   const filtered =
     activeTab === "ALL"

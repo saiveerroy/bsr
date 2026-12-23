@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 import { RoleCode } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { hasLiveDatabaseConfig } from "@/lib/demo-data";
 
 export const ADMIN_COOKIE_NAME = "bsr_admin_session";
 export const CUSTOMER_COOKIE_NAME = "bsr_customer_session";
@@ -90,6 +91,7 @@ export async function destroyAdminSession(): Promise<void> {
 }
 
 export async function getCurrentAdmin(): Promise<AuthenticatedAdmin | null> {
+  if (!hasLiveDatabaseConfig()) return null;
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   if (!rawToken) return null;
@@ -239,6 +241,7 @@ export async function destroyCustomerSession(): Promise<void> {
 }
 
 export async function getCurrentCustomer(): Promise<AuthenticatedCustomer | null> {
+  if (!hasLiveDatabaseConfig()) return null;
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(CUSTOMER_COOKIE_NAME)?.value;
   if (!rawToken) return null;

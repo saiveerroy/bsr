@@ -29,6 +29,11 @@ export default function AdminSettingsPage() {
         companyName: settings.companyName,
         tagline: settings.tagline,
         categoriesSubtitle: settings.categoriesSubtitle,
+        ownerName: settings.ownerName,
+        businessCategory: settings.businessCategory,
+        gstNumber: settings.gstNumber,
+        businessLocation: settings.businessLocation,
+        closingStatement: settings.closingStatement,
         shortDescription: settings.shortDescription,
         phonePrimary: settings.phonePrimary,
         phoneSecondary: settings.phoneSecondary,
@@ -52,7 +57,8 @@ export default function AdminSettingsPage() {
         }),
       ]);
       if (r1.ok && r2.ok) {
-        setNotice("Company contact details and social links saved!");
+        setNotice("Company profile, contact details, and social links saved!");
+        setTimeout(() => setNotice(""), 3500);
       } else {
         alert("Failed to save settings (requires Super Admin role).");
       }
@@ -63,8 +69,12 @@ export default function AdminSettingsPage() {
 
   if (!settings) {
     return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-bsr-green" />
+      <div className="space-y-4">
+        <div className="skeleton-shimmer h-10 w-72 rounded-xl" />
+        <div className="skeleton-shimmer h-64 w-full rounded-2xl" />
+        <div className="flex justify-center py-6">
+          <Loader2 className="h-5 w-5 animate-spin text-bsr-green" />
+        </div>
       </div>
     );
   }
@@ -72,9 +82,11 @@ export default function AdminSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-bsr-green">Website &amp; Contact Settings</h1>
+        <h1 className="text-2xl font-extrabold text-bsr-green">
+          Company Profile &amp; Contact Settings
+        </h1>
         <p className="text-xs text-bsr-muted">
-          Configure official BSR Developers phone numbers, WhatsApp, office address, maps, and social links.
+          Manage official BSR Developers business identity, owner, GST, contact numbers, office address, maps, and social links.
         </p>
       </div>
 
@@ -85,7 +97,83 @@ export default function AdminSettingsPage() {
       )}
 
       <form onSubmit={saveAll} className="space-y-6">
+        {/* Official Business Profile */}
         <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2">
+          <h2 className="sm:col-span-2 text-base font-bold text-bsr-green">
+            Official Business Information
+          </h2>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Business Name</label>
+            <input
+              value={settings.companyName}
+              onChange={(e) => setSettings({ ...settings, companyName: e.target.value })}
+              className="input-bsr"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Owner Name</label>
+            <input
+              value={settings.ownerName}
+              onChange={(e) => setSettings({ ...settings, ownerName: e.target.value })}
+              className="input-bsr"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Business Category</label>
+            <input
+              value={settings.businessCategory}
+              onChange={(e) => setSettings({ ...settings, businessCategory: e.target.value })}
+              className="input-bsr"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">GST Number</label>
+            <input
+              value={settings.gstNumber}
+              onChange={(e) => setSettings({ ...settings, gstNumber: e.target.value })}
+              className="input-bsr font-mono"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Business Location</label>
+            <input
+              value={settings.businessLocation}
+              onChange={(e) => setSettings({ ...settings, businessLocation: e.target.value })}
+              className="input-bsr"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Brand Tagline</label>
+            <input
+              value={settings.tagline}
+              onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
+              className="input-bsr"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold">Official Closing Statement</label>
+            <input
+              value={settings.closingStatement}
+              onChange={(e) => setSettings({ ...settings, closingStatement: e.target.value })}
+              className="input-bsr"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold">Short Company Description</label>
+            <textarea
+              rows={2}
+              value={settings.shortDescription}
+              onChange={(e) => setSettings({ ...settings, shortDescription: e.target.value })}
+              className="input-bsr"
+            />
+          </div>
+        </div>
+
+        {/* Contact Details */}
+        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2">
+          <h2 className="sm:col-span-2 text-base font-bold text-bsr-green">
+            Contact &amp; Office Details
+          </h2>
           <div>
             <label className="mb-1 block text-xs font-semibold">Primary Phone Number</label>
             <input
@@ -129,7 +217,7 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold">Business Hours</label>
+            <label className="mb-1 block text-xs font-semibold">Business Hours / Display Note</label>
             <input
               value={settings.businessHours}
               onChange={(e) => setSettings({ ...settings, businessHours: e.target.value })}
@@ -147,6 +235,7 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
+        {/* Social Links */}
         <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2">
           <h2 className="sm:col-span-2 text-base font-bold text-bsr-green">Social Media Profiles</h2>
           <input
@@ -196,11 +285,11 @@ export default function AdminSettingsPage() {
         </div>
 
         <button type="submit" disabled={saving} className="btn-bsr-red text-xs">
-          <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save Settings"}
+          <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save Company Settings"}
         </button>
       </form>
 
-      {/* External Services / Environment Configuration Status */}
+      {/* External Services Status */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="flex items-center gap-2 text-base font-bold text-bsr-green">
           <ShieldCheck className="h-5 w-5" /> Environment &amp; External Integrations Status
@@ -208,9 +297,10 @@ export default function AdminSettingsPage() {
         <p className="mt-1 text-xs text-bsr-muted">
           External services activate automatically when their credentials are supplied in <code>.env</code>.
         </p>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+        <div className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { label: "S3 / R2 Cloud Storage", active: integrations.s3Configured, fallback: "Using validated local /public/uploads" },
+            { label: "Vercel Blob Storage", active: integrations.vercelBlobConfigured, fallback: "Recommended on Vercel (BLOB_READ_WRITE_TOKEN)" },
+            { label: "S3 / R2 Cloud Storage", active: integrations.s3Configured, fallback: "Alternative to Vercel Blob / local uploads" },
             { label: "Google Maps JS Key", active: integrations.googleMapsConfigured, fallback: "Using standard Maps Embed" },
             { label: "Google OAuth Sign-In", active: integrations.googleOAuthConfigured, fallback: "Configure GOOGLE_CLIENT_ID in .env" },
             { label: "Mobile OTP SMS Provider", active: integrations.smsOtpConfigured, fallback: "Configure SMS_PROVIDER in .env" },

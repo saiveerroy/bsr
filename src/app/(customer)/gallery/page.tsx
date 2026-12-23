@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { DEMO_GALLERY, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { GalleryClient } from "@/components/GalleryClient";
 
 export const dynamic = "force-dynamic";
@@ -11,12 +12,14 @@ export const metadata: Metadata = {
 };
 
 export default async function GalleryPage() {
-  const items = await prisma.galleryItem
-    .findMany({
-      where: { isPublished: true },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    })
-    .catch(() => []);
+  const items = hasLiveDatabaseConfig()
+    ? await prisma.galleryItem
+        .findMany({
+          where: { isPublished: true },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+        })
+        .catch(() => DEMO_GALLERY)
+    : DEMO_GALLERY;
 
   return (
     <div className="bg-bsr-bg pb-16">

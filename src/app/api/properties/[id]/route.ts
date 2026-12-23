@@ -99,6 +99,11 @@ export async function PATCH(
     }
 
     const data = parsed.data;
+    const effectivePrice =
+      data.discountedPrice && data.discountedPrice > 0 && (!data.price || data.price <= 0)
+        ? data.discountedPrice
+        : data.price;
+
     let nextSlug = slugify(data.slug || data.title) || existing.slug;
     if (nextSlug !== existing.slug) {
       const conflict = await prisma.property.findUnique({ where: { slug: nextSlug } });
@@ -128,7 +133,13 @@ export async function PATCH(
           mapUrl: data.mapUrl || null,
           latitude: data.latitude ?? null,
           longitude: data.longitude ?? null,
-          price: data.price,
+          price: effectivePrice,
+          originalPrice: data.originalPrice ?? null,
+          discountedPrice: data.discountedPrice ?? null,
+          pricingMode: data.pricingMode,
+          isNegotiable: data.isNegotiable,
+          priceOnRequest: data.priceOnRequest,
+          specialOfferLabel: data.specialOfferLabel || null,
           priceUnit: data.priceUnit,
           area: data.area,
           areaUnit: data.areaUnit,
@@ -148,6 +159,7 @@ export async function PATCH(
           specifications: (data.specifications ?? []) as object,
           nearbyLandmarks: (data.nearbyLandmarks ?? []) as object,
           categoryDetails: (data.categoryDetails ?? {}) as object,
+          customVariations: (data.customVariations ?? []) as object,
           videoUrl: data.videoUrl || null,
           brochureUrl: data.brochureUrl || null,
           floorPlanUrl: data.floorPlanUrl || null,

@@ -248,7 +248,7 @@ export function EnquiryForm({
                 type="text"
                 value={form.preferredLocation}
                 onChange={(e) => setForm({ ...form, preferredLocation: e.target.value })}
-                placeholder="e.g. Mokila, Shadnagar, Adibatla"
+                placeholder="e.g. Rajahmundry, East Godavari"
                 className="input-bsr"
               />
             </div>

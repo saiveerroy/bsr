@@ -83,7 +83,75 @@ export function buildWhatsAppUrl(
 export function buildTelUrl(phone: string | null | undefined): string {
   const cleaned = (phone || "").replace(/[^\d+]/g, "");
   if (!cleaned) return "/contact";
+  if (/^\d{10}$/.test(cleaned)) {
+    return `tel:+91${cleaned}`;
+  }
   return `tel:${cleaned}`;
+}
+
+export type ResolvedPropertyPricing = {
+  isRequestOnly: boolean;
+  displayPrice: string;
+  exactDisplay: string;
+  originalDisplay: string | null;
+  discountPercent: number | null;
+  label: string;
+  offerBadge: string | null;
+  isNegotiable: boolean;
+};
+
+export function resolvePropertyPricing(p: {
+  price: number;
+  priceUnit?: string | null;
+  originalPrice?: number | null;
+  discountedPrice?: number | null;
+  pricingMode?: string | null;
+  isNegotiable?: boolean;
+  priceOnRequest?: boolean;
+  specialOfferLabel?: string | null;
+}): ResolvedPropertyPricing {
+  const isNeg = Boolean(p.isNegotiable || p.pricingMode === "NEGOTIABLE");
+  const offerBadge = p.specialOfferLabel?.trim() || null;
+
+  if (
+    p.priceOnRequest ||
+    p.pricingMode === "PRICE_ON_REQUEST" ||
+    (!p.discountedPrice && (!Number.isFinite(p.price) || p.price <= 0))
+  ) {
+    return {
+      isRequestOnly: true,
+      displayPrice: "Price on Request",
+      exactDisplay: "Contact for pricing",
+      originalDisplay: null,
+      discountPercent: null,
+      label: "Price on Request",
+      offerBadge,
+      isNegotiable: isNeg,
+    };
+  }
+
+  const orig = Number(p.originalPrice || 0);
+  const disc = Number(p.discountedPrice || 0);
+  const hasValidDiscount = orig > 0 && disc > 0 && orig > disc;
+  const effectivePrice = hasValidDiscount ? disc : p.price;
+
+  return {
+    isRequestOnly: false,
+    displayPrice: formatPrice(effectivePrice, p.priceUnit),
+    exactDisplay: formatExactINR(effectivePrice),
+    originalDisplay: hasValidDiscount ? formatPrice(orig, p.priceUnit) : null,
+    discountPercent: hasValidDiscount ? Math.round(((orig - disc) / orig) * 100) : null,
+    label:
+      p.pricingMode === "STARTING"
+        ? "Starting Price"
+        : isNeg
+          ? "Price (Negotiable)"
+          : hasValidDiscount
+            ? "Offer Price"
+            : "Price",
+    offerBadge,
+    isNegotiable: isNeg,
+  };
 }
 
 export function generateTrackingCode(prefix: "BSR-ENQ" | "BSR-VIS"): string {

@@ -9,12 +9,13 @@ import {
   CheckCircle2,
   FileEdit,
   HardHat,
-  Loader2,
   Plus,
   TrendingUp,
   Users,
   BarChart3,
 } from "lucide-react";
+import { motion } from "framer-motion";
+import { AnimatedCounter } from "@/components/MotionPrimitives";
 import {
   Area,
   AreaChart,
@@ -85,8 +86,30 @@ export default function AdminDashboardPage() {
 
   if (loading || !data) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-bsr-muted">
-        <Loader2 className="h-7 w-7 animate-spin text-bsr-green" />
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="skeleton-shimmer h-7 w-56 rounded-lg" />
+            <div className="skeleton-shimmer h-3.5 w-80 rounded" />
+          </div>
+          <div className="flex gap-2">
+            <div className="skeleton-shimmer h-9 w-28 rounded-xl" />
+            <div className="skeleton-shimmer h-9 w-28 rounded-xl" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          {Array.from({ length: 11 }).map((_, idx) => (
+            <div key={idx} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="skeleton-shimmer h-9 w-9 rounded-xl" />
+              <div className="skeleton-shimmer mt-3 h-7 w-14 rounded" />
+              <div className="skeleton-shimmer mt-1.5 h-3 w-24 rounded" />
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="skeleton-shimmer h-72 rounded-2xl lg:col-span-7" />
+          <div className="skeleton-shimmer h-72 rounded-2xl lg:col-span-5" />
+        </div>
       </div>
     );
   }
@@ -131,21 +154,30 @@ export default function AdminDashboardPage() {
 
       {/* 11 Live KPI Cards */}
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {kpiCards.map((card) => {
+        {kpiCards.map((card, idx) => {
           const Icon = card.icon;
           return (
-            <div
+            <motion.div
               key={card.label}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.36,
+                delay: idx * 0.03,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card"
             >
               <div className="flex items-center justify-between">
                 <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.tone}`}>
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <p className="mt-3 text-2xl font-extrabold text-bsr-dark">{card.value}</p>
+              <p className="mt-3 text-2xl font-extrabold text-bsr-dark">
+                <AnimatedCounter value={card.value} />
+              </p>
               <p className="mt-0.5 text-[11px] font-semibold text-bsr-muted">{card.label}</p>
-            </div>
+            </motion.div>
           );
         })}
       </div>

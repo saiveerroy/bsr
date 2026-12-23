@@ -22,6 +22,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/site-data";
+import { DEMO_PROPERTIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { PropertyDetailGallery } from "@/components/PropertyDetailGallery";
 import { PropertyCard } from "@/components/PropertyCard";
 import { EnquiryForm } from "@/components/EnquiryForm";
@@ -30,9 +31,9 @@ import {
   buildTelUrl,
   buildWhatsAppUrl,
   formatExactINR,
-  formatPrice,
   getSafeMapEmbedUrl,
   humanizeEnum,
+  resolvePropertyPricing,
   statusBadgeStyle,
 } from "@/lib/format";
 
@@ -44,12 +45,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const property = await prisma.property
-    .findUnique({
-      where: { slug },
-      include: { images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }], take: 1 } },
-    })
-    .catch(() => null);
+  const dbReady = hasLiveDatabaseConfig();
+  const property = dbReady
+    ? await prisma.property
+        .findUnique({
+          where: { slug },
+          include: { images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }], take: 1 } },
+        })
+        .catch(() => DEMO_PROPERTIES.find((p) => p.slug === slug) || null)
+    : DEMO_PROPERTIES.find((p) => p.slug === slug) || null;
 
   if (!property) {
     return { title: "Property Not Found" };
@@ -73,16 +77,21 @@ export default async function PropertyDetailsPage({
 }) {
   const { slug } = await params;
 
+  const dbReady = hasLiveDatabaseConfig();
   const [property, settings, customer] = await Promise.all([
-    prisma.property.findUnique({
-      where: { slug },
-      include: {
-        category: true,
-        project: true,
-        images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
-        amenities: { include: { amenity: true } },
-      },
-    }),
+    dbReady
+      ? prisma.property
+          .findUnique({
+            where: { slug },
+            include: {
+              category: true,
+              project: true,
+              images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+              amenities: { include: { amenity: true } },
+            },
+          })
+          .catch(() => DEMO_PROPERTIES.find((p) => p.slug === slug) || null)
+      : Promise.resolve(DEMO_PROPERTIES.find((p) => p.slug === slug) || null),
     getSiteSettings(),
     getCurrentCustomer().catch(() => null),
   ]);
@@ -91,27 +100,39 @@ export default async function PropertyDetailsPage({
     notFound();
   }
 
-  // Increment view count quietly
-  prisma.property
-    .update({ where: { id: property.id }, data: { viewCount: { increment: 1 } } })
-    .catch(() => {});
+  // Increment view count quietly when DB is live
+  if (dbReady) {
+    prisma.property
+      .update({ where: { id: property.id }, data: { viewCount: { increment: 1 } } })
+      .catch(() => {});
+  }
 
   const [relatedProperties, savedRecord] = await Promise.all([
-    prisma.property
-      .findMany({
-        where: {
-          isPublished: true,
-          isArchived: false,
-          categoryId: property.categoryId,
-          id: { not: property.id },
-        },
-        include: {
-          category: true,
-          images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
-        },
-        take: 3,
-      })
-      .catch(() => []),
+    dbReady
+      ? prisma.property
+          .findMany({
+            where: {
+              isPublished: true,
+              isArchived: false,
+              categoryId: property.categoryId,
+              id: { not: property.id },
+            },
+            include: {
+              category: true,
+              images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+            },
+            take: 3,
+          })
+          .catch(() =>
+            DEMO_PROPERTIES.filter(
+              (p) => p.categoryId === property.categoryId && p.id !== property.id
+            ).slice(0, 3)
+          )
+      : Promise.resolve(
+          DEMO_PROPERTIES.filter(
+            (p) => p.categoryId === property.categoryId && p.id !== property.id
+          ).slice(0, 3)
+        ),
     customer
       ? prisma.savedProperty
           .findUnique({
@@ -131,9 +152,19 @@ export default async function PropertyDetailsPage({
     property.categoryDetails && typeof property.categoryDetails === "object"
       ? (property.categoryDetails as Record<string, string | number | null | undefined>)
       : {};
+  const customVariations = Array.isArray(property.customVariations)
+    ? (property.customVariations as Array<{
+        name: string;
+        value: string;
+        price?: string;
+        area?: string;
+        status?: string;
+      }>)
+    : [];
 
+  const pricing = resolvePropertyPricing(property);
   const mapEmbed = getSafeMapEmbedUrl(property.mapUrl, property.location);
-  const whatsAppMsg = `Hello BSR Developers, I am interested in "${property.title}" located at ${property.location} (${formatPrice(property.price, property.priceUnit)}). Please share more details.`;
+  const whatsAppMsg = `Hello BSR Developers, I am interested in ${property.title}. Please share more details.`;
 
   // RealEstateListing JSON-LD Structured Data
   const structuredData = {
@@ -143,19 +174,29 @@ export default async function PropertyDetailsPage({
     description: property.overview || property.description,
     url: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/properties/${property.slug}`,
     image: property.images.map((i) => i.url),
-    offers: {
-      "@type": "Offer",
-      price: property.price,
-      priceCurrency: "INR",
-      availability:
-        property.status === "SOLD"
-          ? "https://schema.org/SoldOut"
-          : "https://schema.org/InStock",
-    },
+    ...(!pricing.isRequestOnly
+      ? {
+          offers: {
+            "@type": "Offer",
+            price:
+              property.originalPrice &&
+              property.discountedPrice &&
+              property.originalPrice > property.discountedPrice
+                ? property.discountedPrice
+                : property.price,
+            priceCurrency: "INR",
+            availability:
+              property.status === "SOLD"
+                ? "https://schema.org/SoldOut"
+                : "https://schema.org/InStock",
+          },
+        }
+      : {}),
     address: {
       "@type": "PostalAddress",
       streetAddress: property.fullAddress || property.location,
       addressLocality: property.location,
+      addressRegion: "Andhra Pradesh",
       addressCountry: "IN",
     },
   };
@@ -224,15 +265,33 @@ export default async function PropertyDetailsPage({
             </p>
           </div>
 
-          <div className="flex flex-col items-start gap-2 border-t border-slate-100 pt-4 lg:items-end lg:border-t-0 lg:pt-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-bsr-muted">
-              Starting Price
-            </p>
-            <p className="text-3xl font-extrabold text-bsr-red">
-              {formatPrice(property.price, property.priceUnit)}
-            </p>
+          <div className="flex flex-col items-start gap-1.5 border-t border-slate-100 pt-4 lg:items-end lg:border-t-0 lg:pt-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-bsr-muted">
+                {pricing.label}
+              </p>
+              {pricing.offerBadge ? (
+                <span className="rounded-full bg-bsr-orange px-2.5 py-0.5 text-[10px] font-bold text-white">
+                  {pricing.offerBadge}
+                </span>
+              ) : null}
+              {pricing.discountPercent ? (
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                  Save {pricing.discountPercent}%
+                </span>
+              ) : null}
+            </div>
+            {pricing.originalDisplay ? (
+              <p className="text-sm font-medium text-slate-400 line-through">
+                {pricing.originalDisplay}
+              </p>
+            ) : null}
+            <p className="text-3xl font-extrabold text-bsr-red">{pricing.displayPrice}</p>
             <p className="text-xs text-bsr-muted">
-              Exact Value: {formatExactINR(property.price)}
+              {pricing.isRequestOnly
+                ? "Contact BSR Developers for verified pricing"
+                : `Exact Value: ${pricing.exactDisplay}`}
+              {pricing.isNegotiable && !pricing.isRequestOnly ? " • Negotiable" : ""}
             </p>
           </div>
         </div>
@@ -355,6 +414,47 @@ export default async function PropertyDetailsPage({
                 </div>
               )}
             </div>
+
+            {/* Custom Property Variations & Options */}
+            {customVariations.length > 0 && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-bsr-green">
+                  Property Variations &amp; Available Options
+                </h2>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="min-w-full divide-y divide-slate-100 text-left text-sm">
+                    <thead className="bg-bsr-bg text-xs font-bold uppercase tracking-wider text-bsr-muted">
+                      <tr>
+                        <th className="px-4 py-2.5">Attribute</th>
+                        <th className="px-4 py-2.5">Option / Detail</th>
+                        <th className="px-4 py-2.5">Area</th>
+                        <th className="px-4 py-2.5">Price</th>
+                        <th className="px-4 py-2.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {customVariations.map((v, i) => (
+                        <tr key={i} className="hover:bg-bsr-bg/50">
+                          <td className="px-4 py-3 font-semibold text-bsr-green">{v.name}</td>
+                          <td className="px-4 py-3 font-medium text-bsr-dark">{v.value}</td>
+                          <td className="px-4 py-3 text-bsr-muted">{v.area || "—"}</td>
+                          <td className="px-4 py-3 font-bold text-bsr-red">{v.price || "—"}</td>
+                          <td className="px-4 py-3">
+                            {v.status ? (
+                              <span className="rounded-full bg-bsr-green-soft px-2.5 py-0.5 text-xs font-semibold text-bsr-green">
+                                {v.status}
+                              </span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
 
             {/* Category-Specific Property Highlights */}
             {categoryDetailEntries.length > 0 && (

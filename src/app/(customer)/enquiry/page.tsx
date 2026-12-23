@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/site-data";
+import { DEMO_PROPERTIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Phone, MessageCircle, ShieldCheck } from "lucide-react";
 import { buildTelUrl, buildWhatsAppUrl } from "@/lib/format";
@@ -19,14 +20,21 @@ export default async function EnquiryPage({
   searchParams: Promise<{ propertyId?: string; category?: string; location?: string }>;
 }) {
   const sp = await searchParams;
+  const demoList = DEMO_PROPERTIES.map((p) => ({
+    id: p.id,
+    title: p.title,
+    category: { name: p.category.name },
+  }));
   const [properties, settings] = await Promise.all([
-    prisma.property
-      .findMany({
-        where: { isPublished: true, isArchived: false },
-        select: { id: true, title: true, category: { select: { name: true } } },
-        orderBy: { title: "asc" },
-      })
-      .catch(() => []),
+    hasLiveDatabaseConfig()
+      ? prisma.property
+          .findMany({
+            where: { isPublished: true, isArchived: false },
+            select: { id: true, title: true, category: { select: { name: true } } },
+            orderBy: { title: "asc" },
+          })
+          .catch(() => demoList)
+      : Promise.resolve(demoList),
     getSiteSettings(),
   ]);
 
