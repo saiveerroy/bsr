@@ -1,0 +1,290 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  BedDouble,
+  Compass,
+  Heart,
+  MapPin,
+  Maximize2,
+  Tag,
+} from "lucide-react";
+import { cn, formatPrice, humanizeEnum, statusBadgeStyle } from "@/lib/format";
+
+export type PropertyCardItem = {
+  id: string;
+  title: string;
+  slug: string;
+  location: string;
+  price: number;
+  priceUnit: string;
+  area: number;
+  areaUnit: string;
+  facing?: string | null;
+  bedrooms?: number | null;
+  availableUnits?: number | null;
+  status: string;
+  isFeatured?: boolean;
+  category: { id: string; name: string; slug: string; accentColor?: string };
+  images: Array<{ id?: string; url: string; alt?: string | null; isPrimary?: boolean }>;
+};
+
+export function PropertyCard({
+  property,
+  initialSaved = false,
+  layout = "grid",
+}: {
+  property: PropertyCardItem;
+  initialSaved?: boolean;
+  layout?: "grid" | "list";
+}) {
+  const router = useRouter();
+  const [saved, setSaved] = useState(initialSaved);
+  const [saving, setSaving] = useState(false);
+
+  const primaryImage =
+    property.images?.find((img) => img.isPrimary)?.url ||
+    property.images?.[0]?.url ||
+    "/images/hero-villa.jpg";
+
+  const handleToggleSave = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/customer/saved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ propertyId: property.id }),
+      });
+      if (res.status === 401) {
+        router.push(`/login?next=/properties/${property.slug}`);
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        setSaved(Boolean(data.saved));
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (layout === "list") {
+    return (
+      <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover sm:flex-row">
+        <Link
+          href={`/properties/${property.slug}`}
+          className="relative h-56 w-full shrink-0 overflow-hidden bg-slate-100 sm:h-auto sm:w-72"
+        >
+          <Image
+            src={primaryImage}
+            alt={property.title}
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            <span className="rounded-full bg-bsr-green px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+              {property.category.name}
+            </span>
+            <span
+              className={cn(
+                "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-sm",
+                statusBadgeStyle(property.status)
+              )}
+            >
+              {humanizeEnum(property.status)}
+            </span>
+          </div>
+        </Link>
+
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <Link
+                  href={`/properties/${property.slug}`}
+                  className="line-clamp-1 text-lg font-bold text-bsr-dark transition group-hover:text-bsr-green"
+                >
+                  {property.title}
+                </Link>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-bsr-muted">
+                  <MapPin className="h-4 w-4 shrink-0 text-bsr-red" />
+                  <span className="line-clamp-1">{property.location}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                aria-label={saved ? "Remove from saved properties" : "Save property"}
+                className={cn(
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition",
+                  saved
+                    ? "border-bsr-red bg-red-50 text-bsr-red"
+                    : "border-slate-200 text-slate-400 hover:border-bsr-red hover:text-bsr-red"
+                )}
+              >
+                <Heart className={cn("h-4 w-4", saved && "fill-current")} />
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-bsr-dark">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-bsr-bg px-2.5 py-1.5">
+                <Maximize2 className="h-3.5 w-3.5 text-bsr-green" />
+                {property.area.toLocaleString("en-IN")} {property.areaUnit}
+              </span>
+              {property.bedrooms ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-bsr-bg px-2.5 py-1.5">
+                  <BedDouble className="h-3.5 w-3.5 text-bsr-green" />
+                  {property.bedrooms} BHK
+                </span>
+              ) : null}
+              {property.facing ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-bsr-bg px-2.5 py-1.5">
+                  <Compass className="h-3.5 w-3.5 text-bsr-green" />
+                  {property.facing} Facing
+                </span>
+              ) : null}
+              {property.availableUnits !== null && property.availableUnits !== undefined ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-bsr-green-soft px-2.5 py-1.5 text-bsr-green">
+                  <Tag className="h-3.5 w-3.5" />
+                  {property.availableUnits} Units Available
+                </span>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-bsr-muted">
+                Starting Price
+              </p>
+              <p className="text-xl font-extrabold text-bsr-red">
+                {formatPrice(property.price, property.priceUnit)}
+              </p>
+            </div>
+            <Link
+              href={`/properties/${property.slug}`}
+              className="btn-bsr-green px-4 py-2 text-xs sm:text-sm"
+            >
+              View Details
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
+      {/* Property Image */}
+      <Link
+        href={`/properties/${property.slug}`}
+        className="relative block h-52 overflow-hidden bg-slate-100"
+      >
+        <Image
+          src={primaryImage}
+          alt={property.title}
+          fill
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          <span className="rounded-full bg-bsr-green/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            {property.category.name}
+          </span>
+          {property.isFeatured ? (
+            <span className="rounded-full bg-bsr-orange px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+              Featured
+            </span>
+          ) : null}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleToggleSave}
+          aria-label={saved ? "Remove from saved properties" : "Save property"}
+          className={cn(
+            "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition",
+            saved ? "text-bsr-red" : "text-slate-500 hover:text-bsr-red"
+          )}
+        >
+          <Heart className={cn("h-4 w-4", saved && "fill-current")} />
+        </button>
+
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+          <span
+            className={cn(
+              "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-sm",
+              statusBadgeStyle(property.status)
+            )}
+          >
+            {humanizeEnum(property.status)}
+          </span>
+          <span className="rounded-lg bg-white/95 px-2.5 py-1 text-xs font-extrabold text-bsr-red shadow-sm">
+            {formatPrice(property.price, property.priceUnit)}
+          </span>
+        </div>
+      </Link>
+
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col p-4">
+        <Link
+          href={`/properties/${property.slug}`}
+          className="line-clamp-2 text-base font-bold leading-snug text-bsr-dark transition group-hover:text-bsr-green"
+        >
+          {property.title}
+        </Link>
+
+        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-bsr-muted">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-bsr-red" />
+          <span className="line-clamp-1">{property.location}</span>
+        </p>
+
+        {/* Key Metrics */}
+        <div className="mt-3.5 grid grid-cols-2 gap-2 rounded-xl bg-bsr-bg p-2.5 text-xs">
+          <div>
+            <span className="block text-[10px] font-medium uppercase text-bsr-muted">
+              Area
+            </span>
+            <span className="font-bold text-bsr-dark">
+              {property.area.toLocaleString("en-IN")} {property.areaUnit}
+            </span>
+          </div>
+          <div>
+            <span className="block text-[10px] font-medium uppercase text-bsr-muted">
+              Availability
+            </span>
+            <span className="font-bold text-bsr-green">
+              {property.status === "SOLD"
+                ? "Sold Out"
+                : property.availableUnits
+                  ? `${property.availableUnits} Units`
+                  : "Available"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span className="text-xs font-medium text-bsr-muted">
+            {property.facing ? `${property.facing} Facing` : property.category.name}
+          </span>
+          <Link
+            href={`/properties/${property.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-full bg-bsr-green-soft px-3.5 py-1.5 text-xs font-bold text-bsr-green transition hover:bg-bsr-green hover:text-white"
+          >
+            View Details
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

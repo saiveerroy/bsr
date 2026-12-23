@@ -1,0 +1,588 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ROLES, PERMISSIONS & ADMIN AUTHENTICATION
+// ============================================================================
+
+enum RoleCode {
+  SUPER_ADMIN
+  SALES_EXECUTIVE
+  CONTENT_MANAGER
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  code        RoleCode         @unique
+  name        String
+  description String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+  adminUsers  AdminUser[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  module      String
+  description String?
+  createdAt   DateTime         @default(now())
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  id           String     @id @default(cuid())
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model AdminUser {
+  id               String         @id @default(cuid())
+  name             String
+  email            String         @unique
+  passwordHash     String
+  phone            String?
+  roleId           String
+  role             Role           @relation(fields: [roleId], references: [id])
+  isActive         Boolean        @default(true)
+  lastLoginAt      DateTime?
+  resetToken       String?        @unique
+  resetTokenExpiry DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  sessions         AdminSession[]
+  properties       Property[]     @relation("PropertyCreatedBy")
+  assignedEnquiries Enquiry[]     @relation("EnquiryAssignedTo")
+  followUps        LeadFollowUp[]
+  assignedVisits   SiteVisit[]    @relation("SiteVisitAssignedTo")
+  notifications    Notification[] @relation("AdminNotifications")
+  auditLogs        AuditLog[]
+
+  @@index([email])
+  @@index([roleId])
+}
+
+model AdminSession {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  userAgent   String?
+  ipAddress   String?
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  @@index([adminUserId])
+  @@index([expiresAt])
+}
+
+// ============================================================================
+// CUSTOMER ACCOUNTS & SESSIONS
+// ============================================================================
+
+model User {
+  id              String            @id @default(cuid())
+  name            String
+  email           String?           @unique
+  phone           String?           @unique
+  whatsapp        String?
+  passwordHash    String?
+  googleId        String?           @unique
+  avatarUrl       String?
+  address         String?
+  isActive        Boolean           @default(true)
+  lastLoginAt     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  sessions        CustomerSession[]
+  savedProperties SavedProperty[]
+  enquiries       Enquiry[]
+  siteVisits      SiteVisit[]
+  notifications   Notification[]    @relation("CustomerNotifications")
+  searchHistories SearchHistory[]
+
+  @@index([email])
+  @@index([phone])
+}
+
+model CustomerSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ============================================================================
+// PROPERTIES, CATEGORIES, IMAGES, AMENITIES & PROJECTS
+// ============================================================================
+
+model PropertyCategory {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  description String?
+  icon        String     @default("Building2")
+  coverImage  String?
+  accentColor String     @default("#C90000")
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  properties  Property[]
+
+  @@index([slug])
+  @@index([sortOrder])
+}
+
+enum ProjectStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  ON_HOLD
+}
+
+model Project {
+  id                     String        @id @default(cuid())
+  name                   String
+  slug                   String        @unique
+  category               String
+  location               String
+  fullAddress            String?
+  description            String
+  startDate              DateTime?
+  expectedCompletionDate DateTime?
+  status                 ProjectStatus @default(ONGOING)
+  progressPercentage     Int           @default(0)
+  bannerImage            String?
+  galleryImages          Json?
+  amenities              Json?
+  brochureUrl            String?
+  mapUrl                 String?
+  isFeatured             Boolean       @default(false)
+  isPublished            Boolean       @default(true)
+  isArchived             Boolean       @default(false)
+  seoTitle               String?
+  seoDescription         String?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  properties             Property[]
+
+  @@index([slug])
+  @@index([status])
+  @@index([isPublished])
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  SOLD
+  RESERVED
+  UNDER_CONSTRUCTION
+  UPCOMING
+}
+
+model Amenity {
+  id         String            @id @default(cuid())
+  name       String            @unique
+  icon       String            @default("CheckCircle2")
+  category   String?
+  createdAt  DateTime          @default(now())
+  properties PropertyAmenity[]
+}
+
+model Property {
+  id                 String            @id @default(cuid())
+  title              String
+  slug               String            @unique
+  categoryId         String
+  category           PropertyCategory  @relation(fields: [categoryId], references: [id])
+  projectId          String?
+  project            Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  projectName        String?
+  location           String
+  fullAddress        String?
+  mapUrl             String?
+  latitude           Float?
+  longitude          Float?
+  price              Float
+  priceUnit          String            @default("Total")
+  area               Float
+  areaUnit           String            @default("Sq. Yds")
+  facing             String?
+  bedrooms           Int?
+  bathrooms          Int?
+  floors             Int?
+  parking            String?
+  availableUnits     Int?              @default(1)
+  totalUnits         Int?
+  possessionDate     String?
+  constructionStatus String?
+  approvalDetails    String?
+  reraNumber         String?
+  overview           String?
+  description        String
+  specifications     Json?
+  nearbyLandmarks    Json?
+  categoryDetails    Json?
+  videoUrl           String?
+  brochureUrl        String?
+  floorPlanUrl       String?
+  layoutPlanUrl      String?
+  status             PropertyStatus    @default(AVAILABLE)
+  isPublished        Boolean           @default(true)
+  isFeatured         Boolean           @default(false)
+  isArchived         Boolean           @default(false)
+  viewCount          Int               @default(0)
+  seoTitle           String?
+  seoDescription     String?
+  createdById        String?
+  createdBy          AdminUser?        @relation("PropertyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  images             PropertyImage[]
+  amenities          PropertyAmenity[]
+  enquiries          Enquiry[]
+  siteVisits         SiteVisit[]
+  savedBy            SavedProperty[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([projectId])
+  @@index([location])
+  @@index([status])
+  @@index([isPublished, isArchived])
+  @@index([isFeatured])
+  @@index([price])
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  url        String
+  alt        String?
+  caption    String?
+  isPrimary  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([propertyId])
+}
+
+model PropertyAmenity {
+  id         String   @id @default(cuid())
+  propertyId String
+  amenityId  String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, amenityId])
+  @@index([propertyId])
+  @@index([amenityId])
+}
+
+model SavedProperty {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, propertyId])
+  @@index([userId])
+  @@index([propertyId])
+}
+
+model SearchHistory {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query     String?
+  category  String?
+  location  String?
+  minBudget Float?
+  maxBudget Float?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// ENQUIRIES, FOLLOW-UPS & SITE VISITS
+// ============================================================================
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  INTERESTED
+  FOLLOW_UP_REQUIRED
+  SITE_VISIT_SCHEDULED
+  CONVERTED
+  NOT_INTERESTED
+}
+
+model Enquiry {
+  id                String         @id @default(cuid())
+  trackingId        String         @unique
+  fullName          String
+  mobile            String
+  whatsapp          String?
+  email             String?
+  propertyId        String?
+  property          Property?      @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  propertyName      String?
+  categoryName      String?
+  preferredLocation String?
+  budgetRange       String?
+  message           String?
+  contactConsent    Boolean        @default(true)
+  source            String         @default("WEBSITE")
+  status            LeadStatus     @default(NEW)
+  assignedToId      String?
+  assignedTo        AdminUser?     @relation("EnquiryAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  customerId        String?
+  customer          User?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  nextFollowUpDate  DateTime?
+  internalNotes     String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  followUps         LeadFollowUp[]
+
+  @@index([trackingId])
+  @@index([status])
+  @@index([assignedToId])
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model LeadFollowUp {
+  id           String      @id @default(cuid())
+  enquiryId    String
+  enquiry      Enquiry     @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  adminUserId  String?
+  adminUser    AdminUser?  @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  followUpDate DateTime    @default(now())
+  nextDate     DateTime?
+  channel      String      @default("CALL")
+  outcome      String?
+  notes        String
+  statusAfter  LeadStatus?
+  createdAt    DateTime    @default(now())
+
+  @@index([enquiryId])
+  @@index([adminUserId])
+}
+
+enum SiteVisitStatus {
+  REQUESTED
+  CONFIRMED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+model SiteVisit {
+  id               String          @id @default(cuid())
+  bookingCode      String          @unique
+  customerName     String
+  mobile           String
+  email            String?
+  propertyId       String?
+  property         Property?       @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  propertyName     String?
+  preferredDate    DateTime
+  preferredTime    String
+  visitorsCount    Int             @default(1)
+  requirements     String?
+  status           SiteVisitStatus @default(REQUESTED)
+  assignedToId     String?
+  assignedTo       AdminUser?      @relation("SiteVisitAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  customerId       String?
+  customer         User?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerFeedback String?
+  adminNotes       String?
+  history          Json?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([bookingCode])
+  @@index([status])
+  @@index([preferredDate])
+  @@index([assignedToId])
+  @@index([customerId])
+}
+
+// ============================================================================
+// CMS: BANNERS, SERVICES, GALLERY, TESTIMONIALS, NOTIFICATIONS, SETTINGS
+// ============================================================================
+
+enum BannerPlacement {
+  HERO
+  PROMO
+}
+
+model Banner {
+  id               String          @id @default(cuid())
+  title            String
+  highlightText    String?
+  subtitle         String?
+  badgeItems       Json?
+  ctaText          String?
+  ctaLink          String?
+  secondaryCtaText String?
+  secondaryCtaLink String?
+  imageUrl         String
+  placement        BannerPlacement @default(HERO)
+  isActive         Boolean         @default(true)
+  sortOrder        Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([placement, isActive, sortOrder])
+}
+
+model Service {
+  id               String   @id @default(cuid())
+  title            String
+  slug             String   @unique
+  shortDescription String
+  fullDescription  String
+  features         Json?
+  imageUrl         String?
+  icon             String   @default("Building2")
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  isFeatured       Boolean  @default(true)
+  seoTitle         String?
+  seoDescription   String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([slug])
+  @@index([isActive, sortOrder])
+}
+
+enum GalleryCategory {
+  VENTURES
+  APARTMENTS
+  VILLAS
+  FARMLANDS
+  CONSTRUCTION
+  EVENTS
+  VIDEOS
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+model GalleryItem {
+  id           String          @id @default(cuid())
+  title        String
+  description  String?
+  category     GalleryCategory
+  mediaType    MediaType       @default(IMAGE)
+  url          String
+  thumbnailUrl String?
+  projectName  String?
+  location     String?
+  sortOrder    Int             @default(0)
+  isPublished  Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([category, isPublished])
+}
+
+model Testimonial {
+  id                String   @id @default(cuid())
+  customerName      String
+  customerRole      String?
+  location          String?
+  propertyPurchased String?
+  rating            Int      @default(5)
+  content           String
+  avatarUrl         String?
+  isApproved        Boolean  @default(false)
+  isFeatured        Boolean  @default(false)
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([isApproved, isFeatured])
+}
+
+enum NotificationRecipientType {
+  ADMIN
+  CUSTOMER
+  ALL_CUSTOMERS
+}
+
+model Notification {
+  id            String                    @id @default(cuid())
+  recipientType NotificationRecipientType
+  userId        String?
+  user          User?                     @relation("CustomerNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  adminUserId   String?
+  adminUser     AdminUser?                @relation("AdminNotifications", fields: [adminUserId], references: [id], onDelete: Cascade)
+  title         String
+  message       String
+  type          String                    @default("INFO")
+  link          String?
+  isRead        Boolean                   @default(false)
+  createdAt     DateTime                  @default(now())
+
+  @@index([recipientType, isRead])
+  @@index([userId])
+  @@index([adminUserId])
+}
+
+model WebsiteSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  group       String   @default("GENERAL")
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@index([group])
+}
+
+model AuditLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  adminEmail  String?
+  action      String
+  entityType  String
+  entityId    String?
+  details     Json?
+  ipAddress   String?
+  createdAt   DateTime   @default(now())
+
+  @@index([adminUserId])
+  @@index([entityType])
+  @@index([createdAt])
+}

@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #f7f8f6;
+    color: #202020;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .btn-bsr-red {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-red px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-bsr-red-dark focus:outline-none focus:ring-2 focus:ring-bsr-red/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-bsr-green {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-bsr-green-light focus:outline-none focus:ring-2 focus:ring-bsr-green/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-bsr-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-bsr-dark shadow-sm transition-all duration-200 hover:border-bsr-green hover:text-bsr-green focus:outline-none focus:ring-2 focus:ring-bsr-green/20 disabled:opacity-60;
+  }
+
+  .input-bsr {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-bsr-dark placeholder:text-slate-400 transition-colors focus:border-bsr-green focus:outline-none focus:ring-2 focus:ring-bsr-green/15;
+  }
+
+  .section-heading-wrap {
+    @apply flex items-center justify-center gap-3 md:gap-4;
+  }
+
+  .section-heading-line {
+    @apply h-[2px] w-10 sm:w-16 rounded-full bg-bsr-orange;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f3f0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd2c9;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #064b2b;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

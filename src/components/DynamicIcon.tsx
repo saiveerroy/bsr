@@ -1,0 +1,75 @@
+import {
+  ArrowUpDown,
+  BatteryCharging,
+  Briefcase,
+  Building,
+  Building2,
+  CalendarCheck,
+  Camera,
+  Car,
+  Castle,
+  CheckCircle2,
+  CloudRain,
+  Compass,
+  Droplets,
+  Fence,
+  FileCheck2,
+  Handshake,
+  HardHat,
+  Headphones,
+  Home,
+  MapPin,
+  MapPinned,
+  Route,
+  ShieldCheck,
+  Smile,
+  Sprout,
+  Trees,
+  Users,
+  Waves,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  ArrowUpDown,
+  BatteryCharging,
+  Briefcase,
+  Building,
+  Building2,
+  CalendarCheck,
+  Camera,
+  Car,
+  Castle,
+  CheckCircle2,
+  CloudRain,
+  Compass,
+  Droplets,
+  Fence,
+  FileCheck2,
+  Handshake,
+  HardHat,
+  Headphones,
+  Home,
+  MapPin,
+  MapPinned,
+  Route,
+  ShieldCheck,
+  Smile,
+  Sprout,
+  Trees,
+  Users,
+  Waves,
+  Zap,
+};
+
+export function DynamicIcon({
+  name,
+  className = "h-5 w-5",
+}: {
+  name?: string | null;
+  className?: string;
+}) {
+  const Icon = (name && ICON_MAP[name]) || CheckCircle2;
+  return <Icon className={className} />;
+}
