@@ -15,7 +15,6 @@ import { PropertyCard, type PropertyCardItem } from "@/components/PropertyCard";
 
 type ListingProps = {
   categories: Array<{ id: string; name: string; slug: string }>;
-  locations: string[];
   fixedCategorySlug?: string;
   savedIds?: string[];
   initialItems: PropertyCardItem[];
@@ -24,7 +23,6 @@ type ListingProps = {
 
 export function PropertyListingsClient({
   categories,
-  locations,
   fixedCategorySlug,
   savedIds = [],
   initialItems,
@@ -37,7 +35,6 @@ export function PropertyListingsClient({
   const [category, setCategory] = useState(
     fixedCategorySlug || searchParams.get("category") || ""
   );
-  const [location, setLocation] = useState(searchParams.get("location") || "");
   const [minBudget, setMinBudget] = useState(searchParams.get("minBudget") || "");
   const [maxBudget, setMaxBudget] = useState(searchParams.get("maxBudget") || "");
   const [minArea, setMinArea] = useState(searchParams.get("minArea") || "");
@@ -61,7 +58,6 @@ export function PropertyListingsClient({
         if (q.trim()) params.set("q", q.trim());
         const effectiveCat = fixedCategorySlug || category;
         if (effectiveCat) params.set("category", effectiveCat);
-        if (location.trim()) params.set("location", location.trim());
         if (minBudget) params.set("minBudget", minBudget);
         if (maxBudget) params.set("maxBudget", maxBudget);
         if (minArea) params.set("minArea", minArea);
@@ -81,7 +77,7 @@ export function PropertyListingsClient({
         setLoading(false);
       }
     },
-    [q, category, fixedCategorySlug, location, minBudget, maxBudget, minArea, status, sort, page]
+    [q, category, fixedCategorySlug, minBudget, maxBudget, minArea, status, sort, page]
   );
 
   // Refetch whenever sort or page changes
@@ -98,7 +94,6 @@ export function PropertyListingsClient({
   const handleClear = () => {
     setQ("");
     if (!fixedCategorySlug) setCategory("");
-    setLocation("");
     setMinBudget("");
     setMaxBudget("");
     setMinArea("");
@@ -127,7 +122,7 @@ export function PropertyListingsClient({
         className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5"
       >
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-4">
+          <div className={`relative ${fixedCategorySlug ? "md:col-span-9" : "md:col-span-6"}`}>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -139,7 +134,7 @@ export function PropertyListingsClient({
           </div>
 
           {!fixedCategorySlug && (
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
               <select
                 value={category}
                 onChange={(e) => {
@@ -158,22 +153,6 @@ export function PropertyListingsClient({
               </select>
             </div>
           )}
-
-          <div className={fixedCategorySlug ? "md:col-span-4" : "md:col-span-3"}>
-            <input
-              type="text"
-              list="filter-locations-list"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Filter by Location"
-              className="input-bsr"
-            />
-            <datalist id="filter-locations-list">
-              {locations.map((loc) => (
-                <option key={loc} value={loc} />
-              ))}
-            </datalist>
-          </div>
 
           <div className="flex items-center gap-2 md:col-span-3">
             <button type="submit" className="btn-bsr-red flex-1">
@@ -333,7 +312,7 @@ export function PropertyListingsClient({
           <Building2 className="mx-auto h-12 w-12 text-slate-300" />
           <h3 className="mt-4 text-lg font-bold text-bsr-dark">No matching properties found</h3>
           <p className="mt-1.5 text-sm text-bsr-muted">
-            Try widening your budget, clearing location filters, or contact our advisors for custom options.
+            Try widening your budget, clearing filters, or contact our advisors for custom options.
           </p>
           <button type="button" onClick={handleClear} className="btn-bsr-green mt-5">
             Reset All Filters

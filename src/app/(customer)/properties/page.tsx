@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function PropertiesPage() {
   const dbReady = hasLiveDatabaseConfig();
-  const [categories, initialItems, initialTotal, allLocations, customer] = await Promise.all([
+  const [categories, initialItems, initialTotal, customer] = await Promise.all([
     dbReady
       ? prisma.propertyCategory
           .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
@@ -39,15 +39,6 @@ export default async function PropertiesPage() {
           .count({ where: { isPublished: true, isArchived: false } })
           .catch(() => DEMO_PROPERTIES.length)
       : Promise.resolve(DEMO_PROPERTIES.length),
-    dbReady
-      ? prisma.property
-          .findMany({
-            where: { isPublished: true, isArchived: false },
-            select: { location: true },
-            distinct: ["location"],
-          })
-          .catch(() => DEMO_PROPERTIES.map((p) => ({ location: p.location })))
-      : Promise.resolve(DEMO_PROPERTIES.map((p) => ({ location: p.location }))),
     getCurrentCustomer().catch(() => null),
   ]);
 
@@ -81,7 +72,6 @@ export default async function PropertiesPage() {
         <Suspense fallback={<div className="py-12 text-center text-sm text-bsr-muted">Loading properties...</div>}>
           <PropertyListingsClient
             categories={categories}
-            locations={allLocations.map((l) => l.location)}
             savedIds={savedIds}
             initialItems={initialItems}
             initialTotal={initialTotal}

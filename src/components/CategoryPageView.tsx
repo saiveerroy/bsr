@@ -16,7 +16,7 @@ type CategoryConfig = {
 export async function CategoryPageView({ config }: { config: CategoryConfig }) {
   const dbReady = hasLiveDatabaseConfig();
   const demoMatching = DEMO_PROPERTIES.filter((p) => p.category.slug === config.slug);
-  const [categories, initialItems, initialTotal, allLocations, customer] = await Promise.all([
+  const [categories, initialItems, initialTotal, customer] = await Promise.all([
     dbReady
       ? prisma.propertyCategory
           .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
@@ -50,15 +50,6 @@ export async function CategoryPageView({ config }: { config: CategoryConfig }) {
           })
           .catch(() => demoMatching.length)
       : Promise.resolve(demoMatching.length),
-    dbReady
-      ? prisma.property
-          .findMany({
-            where: { isPublished: true, isArchived: false, category: { slug: config.slug } },
-            select: { location: true },
-            distinct: ["location"],
-          })
-          .catch(() => demoMatching.map((p) => ({ location: p.location })))
-      : Promise.resolve(demoMatching.map((p) => ({ location: p.location }))),
     getCurrentCustomer().catch(() => null),
   ]);
 
@@ -118,7 +109,6 @@ export async function CategoryPageView({ config }: { config: CategoryConfig }) {
         <Suspense fallback={<div className="py-12 text-center text-sm text-bsr-muted">Loading...</div>}>
           <PropertyListingsClient
             categories={categories}
-            locations={allLocations.map((l) => l.location)}
             fixedCategorySlug={config.slug}
             savedIds={savedIds}
             initialItems={initialItems}
