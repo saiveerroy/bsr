@@ -197,7 +197,8 @@ async function main() {
     shouldUpgradePlaceholders ||
     !existingSectionsRow ||
     existingSections.some((s) => s.id === "services") ||
-    !existingSections.some((s) => s.id === "activities");
+    !existingSections.some((s) => s.id === "activities") ||
+    !existingSections.some((s) => s.id === "faq");
 
   const settingsEntries = [
     {
@@ -209,6 +210,7 @@ async function main() {
         tagline: DEFAULT_SITE_SETTINGS.tagline,
         categoriesSubtitle: DEFAULT_SITE_SETTINGS.categoriesSubtitle,
         ownerName: DEFAULT_SITE_SETTINGS.ownerName,
+        founderImageUrl: DEFAULT_SITE_SETTINGS.founderImageUrl,
         businessCategory: DEFAULT_SITE_SETTINGS.businessCategory,
         gstNumber: DEFAULT_SITE_SETTINGS.gstNumber,
         businessLocation: DEFAULT_SITE_SETTINGS.businessLocation,
@@ -228,6 +230,7 @@ async function main() {
     { key: "seo", group: "SEO", description: "Default SEO tags and verification codes", value: DEFAULT_SITE_SETTINGS.seo },
     { key: "homepageSections", group: "CONTENT", description: "Homepage section visibility and order", value: DEFAULT_SITE_SETTINGS.homepageSections },
     { key: "coreActivities", group: "CONTENT", description: "Official core business activities", value: DEFAULT_SITE_SETTINGS.coreActivities },
+    { key: "faqs", group: "CONTENT", description: "Frequently Asked Questions displayed on the homepage", value: DEFAULT_SITE_SETTINGS.faqs },
     { key: "whyChooseUs", group: "CONTENT", description: "Why Choose BSR Developers trust pillars", value: DEFAULT_SITE_SETTINGS.whyChooseUs },
     { key: "aboutContent", group: "CONTENT", description: "About Us page corporate content", value: DEFAULT_SITE_SETTINGS.aboutContent },
     { key: "footerContent", group: "CONTENT", description: "Footer company summary and copyright", value: DEFAULT_SITE_SETTINGS.footerContent },
@@ -396,8 +399,28 @@ async function main() {
 
   console.log("[BSR Seed] Seeding 8 Clearly Labelled Initial Sample Properties...");
   for (const prop of DEMO_PROPERTIES) {
-    const existing = await prisma.property.findUnique({ where: { slug: prop.slug } });
-    if (existing) continue;
+    const existing = await prisma.property.findUnique({
+      where: { slug: prop.slug },
+      include: { images: true },
+    });
+    if (existing) {
+      if (existing.images.length < 2 && prop.images.length > 0) {
+        const existingUrls = new Set(existing.images.map((i) => i.url));
+        const missing = prop.images.filter((img) => !existingUrls.has(img.url));
+        if (missing.length > 0) {
+          await prisma.propertyImage.createMany({
+            data: missing.map((img, idx) => ({
+              propertyId: existing.id,
+              url: img.url,
+              alt: img.alt,
+              isPrimary: false,
+              sortOrder: existing.images.length + idx + 1,
+            })),
+          });
+        }
+      }
+      continue;
+    }
 
     await prisma.property.create({
       data: {

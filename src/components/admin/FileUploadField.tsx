@@ -4,47 +4,79 @@ import { useState } from "react";
 import { Upload, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 
 type FileUploadFieldProps = {
-  folder: "properties" | "projects" | "banners" | "gallery" | "services" | "documents";
+  folder:
+    | "properties"
+    | "projects"
+    | "banners"
+    | "gallery"
+    | "services"
+    | "documents"
+    | "avatars";
   allowDocuments?: boolean;
+  multiple?: boolean;
   label?: string;
   onUploaded: (url: string) => void;
+  onUploadedMultiple?: (urls: string[]) => void;
 };
 
 export function FileUploadField({
   folder,
   allowDocuments = false,
+  multiple = false,
   label = "Upload File",
   onUploaded,
+  onUploadedMultiple,
 }: FileUploadFieldProps) {
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [ok, setOk] = useState(false);
 
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
     setError("");
     setOk(false);
     setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("folder", folder);
-      fd.append("allowDocuments", String(allowDocuments));
+    const uploadedUrls: string[] = [];
+    const failed: string[] = [];
 
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Upload failed.");
-        return;
+    try {
+      for (let i = 0; i < files.length; i += 1) {
+        const file = files[i];
+        setProgress(files.length > 1 ? `Uploading ${i + 1}/${files.length}...` : "Uploading...");
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("folder", folder);
+        fd.append("allowDocuments", String(allowDocuments));
+
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          failed.push(`${file.name}: ${data.error || "Upload failed"}`);
+          continue;
+        }
+        uploadedUrls.push(data.url);
       }
-      onUploaded(data.url);
-      setOk(true);
-      setTimeout(() => setOk(false), 3000);
+
+      if (uploadedUrls.length > 0) {
+        if (onUploadedMultiple) {
+          onUploadedMultiple(uploadedUrls);
+        } else {
+          for (const url of uploadedUrls) onUploaded(url);
+        }
+        setOk(true);
+        setTimeout(() => setOk(false), 3000);
+      }
+
+      if (failed.length > 0) {
+        setError(failed.join(" • "));
+      }
     } catch {
       setError("Network error while uploading.");
     } finally {
       setUploading(false);
+      setProgress("");
       e.target.value = "";
     }
   };
@@ -59,10 +91,15 @@ export function FileUploadField({
         ) : (
           <Upload className="h-4 w-4" />
         )}
-        <span>{uploading ? "Uploading..." : ok ? "Uploaded!" : label}</span>
+        <span>{uploading ? progress || "Uploading..." : ok ? "Uploaded!" : label}</span>
         <input
           type="file"
-          accept={allowDocuments ? "image/jpeg,image/png,image/webp,application/pdf" : "image/jpeg,image/png,image/webp"}
+          multiple={multiple}
+          accept={
+            allowDocuments
+              ? "image/jpeg,image/png,image/webp,application/pdf"
+              : "image/jpeg,image/png,image/webp"
+          }
           onChange={handleChange}
           disabled={uploading}
           className="hidden"
@@ -70,7 +107,7 @@ export function FileUploadField({
       </label>
       {error && (
         <p className="mt-1 flex items-center gap-1 text-xs text-red-600">
-          <AlertCircle className="h-3.5 w-3.5" /> {error}
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {error}
         </p>
       )}
     </div>

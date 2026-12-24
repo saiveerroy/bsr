@@ -475,6 +475,97 @@ export default function AdminContentPage() {
         </div>
       </div>
 
+      {/* Frequently Asked Questions (FAQ) */}
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-bsr-green">
+              Frequently Asked Questions ({settings.faqs.length})
+            </h2>
+            <p className="text-xs text-bsr-muted">
+              Manage the interactive FAQ accordion shown on the customer homepage (includes FAQPage SEO schema).
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setSettings({
+                  ...settings,
+                  faqs: [
+                    ...settings.faqs,
+                    { category: "General", question: "New question?", answer: "" },
+                  ],
+                })
+              }
+              className="btn-bsr-outline py-2 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add FAQ
+            </button>
+            <button
+              type="button"
+              disabled={savingKey === "faqs"}
+              onClick={() => saveBlock("faqs", settings.faqs)}
+              className="btn-bsr-green py-2 text-xs"
+            >
+              <Save className="h-3.5 w-3.5" /> Save FAQs
+            </button>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {settings.faqs.map((faq, idx) => (
+            <div key={idx} className="space-y-2 rounded-xl border border-slate-100 bg-bsr-bg p-3.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={faq.category || ""}
+                  onChange={(e) => {
+                    const next = [...settings.faqs];
+                    next[idx] = { ...next[idx], category: e.target.value };
+                    setSettings({ ...settings, faqs: next });
+                  }}
+                  placeholder="Category (e.g. Site Visits)"
+                  className="input-bsr w-full py-1.5 text-xs sm:w-44"
+                />
+                <input
+                  value={faq.question}
+                  onChange={(e) => {
+                    const next = [...settings.faqs];
+                    next[idx] = { ...next[idx], question: e.target.value };
+                    setSettings({ ...settings, faqs: next });
+                  }}
+                  placeholder="Question"
+                  className="input-bsr flex-1 py-1.5 text-xs font-semibold"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      faqs: settings.faqs.filter((_, i) => i !== idx),
+                    })
+                  }
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-bsr-red hover:bg-red-50"
+                  title="Remove FAQ"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <textarea
+                rows={2}
+                value={faq.answer}
+                onChange={(e) => {
+                  const next = [...settings.faqs];
+                  next[idx] = { ...next[idx], answer: e.target.value };
+                  setSettings({ ...settings, faqs: next });
+                }}
+                placeholder="Answer"
+                className="input-bsr py-1.5 text-xs"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Footer & Legal */}
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">

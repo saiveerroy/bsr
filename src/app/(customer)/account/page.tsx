@@ -164,7 +164,7 @@ function AccountDashboardInner() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-bsr-red"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0D8A4B]"
           >
             <LogOut className="h-4 w-4" /> Logout
           </button>

@@ -79,7 +79,7 @@ export default async function ServicesPage() {
                   </Link>
                   <Link
                     href={`/enquiry?category=${encodeURIComponent(svc.title)}`}
-                    className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-bsr-red hover:bg-bsr-red hover:text-white"
+                    className="rounded-lg bg-bsr-green-soft px-3 py-1.5 text-xs font-bold text-bsr-green transition hover:bg-bsr-green hover:text-white"
                   >
                     Enquire
                   </Link>

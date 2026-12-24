@@ -80,21 +80,21 @@ export function CustomerShell({
   return (
     <div className="flex min-h-screen flex-col bg-bsr-bg">
       {/* Top Info Bar (Desktop Only) */}
-      <div className="no-print hidden border-b border-emerald-900/20 bg-bsr-green text-xs text-white/95 lg:block">
+      <div className="no-print hidden border-b border-emerald-950/30 bg-gradient-to-r from-[#04331D] via-[#064B2B] to-[#085431] text-xs text-white/95 lg:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-2">
           <div className="flex items-center gap-4">
-            <span className="font-semibold tracking-wide text-emerald-100">
+            <span className="font-semibold tracking-wide text-[#FEF6E4]">
               {settings.categoriesSubtitle}
             </span>
             <span className="text-white/35">|</span>
-            <span>{settings.businessLocation}</span>
+            <span className="text-emerald-100/90">{settings.businessLocation}</span>
           </div>
           <div className="flex items-center gap-4">
             <a
               href={buildTelUrl(settings.phonePrimary)}
-              className="inline-flex items-center gap-1.5 font-semibold transition-colors hover:text-bsr-orange"
+              className="inline-flex items-center gap-1.5 font-semibold transition-colors hover:text-[#F7C948]"
             >
-              <PhoneCall className="h-3.5 w-3.5 text-bsr-orange" />
+              <PhoneCall className="h-3.5 w-3.5 text-[#F7C948]" />
               {settings.phonePrimary}
             </a>
             <a
@@ -104,16 +104,16 @@ export function CustomerShell({
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium text-emerald-100 transition-colors hover:text-bsr-orange"
+              className="inline-flex items-center gap-1.5 font-medium text-emerald-100 transition-colors hover:text-[#F7C948]"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-emerald-300" />
+              <MessageCircle className="h-3.5 w-3.5 text-[#F7C948]" />
               WhatsApp
             </a>
             <Link
               href="/site-visit"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-0.5 font-semibold text-white transition-all hover:bg-white/20"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-[#F7C948]/35 bg-white/10 px-3 py-0.5 font-semibold text-white transition-all hover:bg-[#F7C948] hover:text-[#04331D]"
             >
-              <CalendarCheck className="h-3.5 w-3.5 text-bsr-orange" />
+              <CalendarCheck className="h-3.5 w-3.5 text-[#F7C948] group-hover:text-[#04331D]" />
               Book Site Visit
             </Link>
           </div>

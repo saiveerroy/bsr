@@ -81,7 +81,7 @@ export default async function ProjectsPage({
                 href={tab.key === "ALL" ? "/projects" : `/projects?status=${tab.key}`}
                 className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
                   active
-                    ? "bg-bsr-red text-white shadow-sm"
+                    ? "bg-bsr-green text-white shadow-sm"
                     : "border border-slate-200 bg-white text-bsr-dark hover:border-bsr-green hover:text-bsr-green"
                 }`}
               >

@@ -73,7 +73,7 @@ export function GalleryClient({ items }: { items: GalleryMedia[] }) {
             }}
             className={`rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 active:scale-95 sm:text-sm ${
               activeCategory === cat
-                ? "bg-bsr-red text-white shadow-sm"
+                ? "bg-bsr-green text-white shadow-sm"
                 : "border border-slate-200 bg-white text-bsr-dark hover:border-bsr-green hover:text-bsr-green"
             }`}
           >
@@ -162,7 +162,7 @@ export function GalleryClient({ items }: { items: GalleryMedia[] }) {
                     e.stopPropagation();
                     setSelectedIndex((selectedIndex - 1 + filtered.length) % filtered.length);
                   }}
-                  className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-bsr-red sm:left-6"
+                  className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-bsr-green sm:left-6"
                 >
                   <ChevronLeft className="h-6 w-6" />
                 </button>
@@ -173,7 +173,7 @@ export function GalleryClient({ items }: { items: GalleryMedia[] }) {
                     e.stopPropagation();
                     setSelectedIndex((selectedIndex + 1) % filtered.length);
                   }}
-                  className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-bsr-red sm:right-6"
+                  className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-bsr-green sm:right-6"
                 >
                   <ChevronRight className="h-6 w-6" />
                 </button>
@@ -193,7 +193,7 @@ export function GalleryClient({ items }: { items: GalleryMedia[] }) {
                 type="button"
                 onClick={() => setSelectedIndex(null)}
                 aria-label="Close viewer"
-                className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white transition hover:rotate-90 hover:bg-bsr-red"
+                className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white transition hover:rotate-90 hover:bg-bsr-green"
               >
                 <X className="h-5 w-5" />
               </button>

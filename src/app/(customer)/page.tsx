@@ -29,6 +29,7 @@ import { HeroCarousel } from "@/components/HeroCarousel";
 import { PropertySearchBar } from "@/components/PropertySearchBar";
 import { PropertyCard } from "@/components/PropertyCard";
 import { DynamicIcon } from "@/components/DynamicIcon";
+import { FaqSection } from "@/components/FaqSection";
 import { ScrollReveal, StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import {
   buildTelUrl,
@@ -236,7 +237,7 @@ export default async function HomePage() {
               <StaggerGrid className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {settings.coreActivities.map((act) => (
                   <StaggerItem key={act.title}>
-                    <div className="group flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-bsr-green/40 hover:shadow-card-hover">
+                    <div className="group flex h-full flex-col rounded-2xl border border-bsr-border bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-bsr-green/45 hover:shadow-card-hover">
                       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-bsr-green-soft text-bsr-green transition-colors duration-300 group-hover:bg-bsr-green group-hover:text-white">
                         <DynamicIcon name={act.icon} className="h-5 w-5" />
                       </div>
@@ -421,7 +422,7 @@ export default async function HomePage() {
                           </Link>
                           <Link
                             href={`/enquiry?category=${encodeURIComponent(proj.category)}&location=${encodeURIComponent(proj.location)}`}
-                            className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-bsr-red hover:bg-bsr-red hover:text-white"
+                            className="rounded-lg bg-bsr-green-soft px-3 py-1.5 text-xs font-bold text-bsr-green transition hover:bg-bsr-green hover:text-white"
                           >
                             Enquire
                           </Link>
@@ -444,10 +445,21 @@ export default async function HomePage() {
 
       case "whyChoose":
         return (
-          <section key="whyChoose" className="bg-bsr-green py-16 text-white">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <section
+            key="whyChoose"
+            className="relative overflow-hidden bg-gradient-to-br from-[#04331D] via-[#064B2B] to-[#0B5C36] py-16 text-white"
+          >
+            <div
+              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#F7C948]/10 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-bsr-orange/10 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <ScrollReveal className="mx-auto max-w-2xl text-center">
-                <span className="inline-block rounded-full bg-white/10 px-4 py-1 text-xs font-bold uppercase tracking-wider text-bsr-orange">
+                <span className="inline-block rounded-full border border-[#F7C948]/35 bg-[#F7C948]/15 px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#FEF3C7]">
                   {settings.businessLocation}
                 </span>
                 <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
@@ -462,9 +474,9 @@ export default async function HomePage() {
                 {settings.whyChooseUs.map((item) => (
                   <StaggerItem key={item.title}>
                     <div
-                      className="h-full rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur-sm transition hover:bg-white/10"
+                      className="h-full rounded-2xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F7C948]/40 hover:bg-white/[0.12]"
                     >
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-bsr-orange/20 text-bsr-orange">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F7C948]/15 text-[#F7C948]">
                         <DynamicIcon name={item.icon} className="h-5 w-5" />
                       </div>
                       <h3 className="mt-4 text-base font-bold text-white">{item.title}</h3>
@@ -549,13 +561,13 @@ export default async function HomePage() {
                 {testimonials.map((t) => (
                   <StaggerItem key={t.id}>
                     <div
-                      className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-bsr-bg p-6 shadow-sm"
+                      className="flex h-full flex-col rounded-2xl border border-bsr-border bg-bsr-ivory p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-bsr-green/35 hover:shadow-card"
                     >
-                      <Quote className="h-7 w-7 text-bsr-orange/70" />
+                      <Quote className="h-7 w-7 text-bsr-gold" />
                       <p className="mt-3 flex-1 text-sm leading-relaxed text-bsr-dark">
                         &ldquo;{t.content}&rdquo;
                       </p>
-                      <div className="mt-4 flex items-center gap-1 text-bsr-orange">
+                      <div className="mt-4 flex items-center gap-1 text-bsr-gold">
                         {Array.from({ length: Math.min(5, Math.max(1, t.rating)) }).map((_, i) => (
                           <Star key={i} className="h-4 w-4 fill-current" />
                         ))}
@@ -574,20 +586,32 @@ export default async function HomePage() {
           </section>
         );
 
+      case "faq":
+        return (
+          <FaqSection
+            key="faq"
+            faqs={settings.faqs}
+            phonePrimary={settings.phonePrimary}
+            whatsappNumber={settings.whatsappNumber}
+            businessLocation={settings.businessLocation}
+          />
+        );
+
       case "siteVisit":
         return (
           <section key="siteVisit" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <ScrollReveal variant="scale-in">
-              <div className="relative overflow-hidden rounded-3xl bg-bsr-green shadow-xl">
+              <div className="relative overflow-hidden rounded-3xl bg-bsr-green-deep shadow-xl">
                 <Image
                   src="/images/project-clubhouse.jpg"
                   alt="Schedule a BSR Developers Site Visit"
                   fill
-                  className="object-cover opacity-25"
+                  className="object-cover opacity-35"
                 />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#04331D]/95 via-[#064B2B]/85 to-[#064B2B]/70" />
                 <div className="relative z-10 flex flex-col items-start justify-between gap-6 p-8 sm:p-12 lg:flex-row lg:items-center">
                   <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-bsr-orange px-3.5 py-1 text-xs font-bold text-white">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7C948] px-3.5 py-1 text-xs font-bold text-[#04331D] shadow-sm">
                       <CalendarCheck className="h-3.5 w-3.5" />
                       On-Site Experience
                     </span>
@@ -606,7 +630,7 @@ export default async function HomePage() {
                     </Link>
                     <Link
                       href="/enquiry"
-                      className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white hover:text-bsr-green"
+                      className="inline-flex items-center gap-2 rounded-xl border border-white/60 bg-white/95 px-6 py-3.5 text-sm font-bold text-bsr-green shadow-md transition hover:-translate-y-0.5 hover:bg-bsr-green-soft hover:text-bsr-green-deep"
                     >
                       Request Callback
                     </Link>
@@ -636,7 +660,7 @@ export default async function HomePage() {
                   <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <a
                       href={buildTelUrl(settings.phonePrimary)}
-                      className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-bsr-bg p-4 transition hover:border-bsr-green"
+                      className="flex items-start gap-3 rounded-2xl border border-bsr-border bg-bsr-ivory p-4 transition-all hover:border-bsr-green/50 hover:shadow-sm"
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bsr-green text-white">
                         <Phone className="h-5 w-5" />
@@ -654,7 +678,7 @@ export default async function HomePage() {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-bsr-bg p-4 transition hover:border-bsr-green"
+                      className="flex items-start gap-3 rounded-2xl border border-bsr-border bg-bsr-ivory p-4 transition-all hover:border-bsr-green/50 hover:shadow-sm"
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
                         <MessageCircle className="h-5 w-5" />
@@ -667,7 +691,7 @@ export default async function HomePage() {
 
                     <a
                       href={`mailto:${settings.email}`}
-                      className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-bsr-bg p-4 transition hover:border-bsr-green"
+                      className="flex items-start gap-3 rounded-2xl border border-bsr-border bg-bsr-ivory p-4 transition-all hover:border-bsr-green/50 hover:shadow-sm"
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bsr-red text-white">
                         <Mail className="h-5 w-5" />
@@ -678,7 +702,7 @@ export default async function HomePage() {
                       </div>
                     </a>
 
-                    <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-bsr-bg p-4">
+                    <div className="flex items-start gap-3 rounded-2xl border border-bsr-border bg-bsr-ivory p-4">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bsr-orange text-white">
                         <MapPin className="h-5 w-5" />
                       </span>
@@ -690,7 +714,7 @@ export default async function HomePage() {
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-bsr-bg p-4">
+                    <div className="flex items-start gap-3 rounded-2xl border border-bsr-border bg-bsr-ivory p-4">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white">
                         <User className="h-5 w-5" />
                       </span>
@@ -701,7 +725,7 @@ export default async function HomePage() {
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-bsr-bg p-4">
+                    <div className="flex items-start gap-3 rounded-2xl border border-bsr-border bg-bsr-ivory p-4">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bsr-green-soft text-bsr-green">
                         <BadgeCheck className="h-5 w-5" />
                       </span>

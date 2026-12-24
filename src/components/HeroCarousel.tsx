@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { BsrLogo } from "@/components/BsrLogo";
 import { cn } from "@/lib/format";
 
 const HERO_EASE = [0.22, 1, 0.36, 1] as const;
@@ -77,13 +78,22 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
               priority={index === 0}
               className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#071F14]/92 via-[#071F14]/58 to-[#071F14]/18" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071F14]/75 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#08110D]/92 via-[#0A1812]/72 to-[#08110D]/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070E0B]/85 via-transparent to-[#070E0B]/30" />
           </motion.div>
         </AnimatePresence>
 
+        {/* Persistent Top-Right BSR Brand Logo */}
+        <div className="pointer-events-none absolute right-4 top-4 z-20 sm:right-6 sm:top-6 lg:right-8 lg:top-8">
+          <BsrLogo
+            variant="dark"
+            size="sm"
+            className="bg-white/95 shadow-lg ring-1 ring-white/60 backdrop-blur-md sm:px-3.5 sm:py-2"
+          />
+        </div>
+
         {/* Staggered Editorial Text Reveal */}
-        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-12 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-12 pt-14 sm:px-6 sm:pt-0 lg:px-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={`copy-${current.id}`}
@@ -102,9 +112,9 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
                   hidden: { opacity: 0, y: 14 },
                   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: HERO_EASE } },
                 }}
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-emerald-100 backdrop-blur-sm sm:text-xs"
+                className="inline-flex items-center gap-2 rounded-full border border-[#F7C948]/45 bg-[#064B2B]/90 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#FEF3C7] shadow-sm backdrop-blur-md sm:text-xs"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-bsr-orange" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F7C948]" />
                 BSR DEVELOPERS • RAJAHMUNDRY, ANDHRA PRADESH
               </motion.span>
 
@@ -113,17 +123,19 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
                   hidden: { opacity: 0, y: 22 },
                   visible: { opacity: 1, y: 0, transition: { duration: 0.58, ease: HERO_EASE } },
                 }}
-                className="mt-4 font-display text-3xl font-bold leading-tight text-white drop-shadow-sm sm:text-5xl lg:text-[56px]"
+                className="mt-4 font-display text-3xl font-bold leading-tight text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.55)] sm:text-5xl lg:text-[56px]"
               >
                 {current.title}{" "}
                 {current.highlightText ? (
-                  <span className="relative inline-block text-[#FDE047]">
-                    {current.highlightText}
+                  <span className="relative inline-block">
+                    <span className="bg-gradient-to-r from-[#FFE599] via-[#F7C948] to-[#F59E0B] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+                      {current.highlightText}
+                    </span>
                     <motion.span
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: 0.65, delay: 0.3, ease: HERO_EASE }}
-                      className="mt-1 block h-1 w-full origin-left rounded-full bg-bsr-red"
+                      className="mt-1 block h-1 w-full origin-left rounded-full bg-gradient-to-r from-[#C90000] via-[#FF7900] to-[#F7C948]"
                       aria-hidden="true"
                     />
                   </span>
@@ -136,7 +148,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
                     hidden: { opacity: 0, y: 16 },
                     visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: HERO_EASE } },
                   }}
-                  className="mt-4 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:text-lg"
+                  className="mt-4 max-w-xl text-sm leading-relaxed text-[#F3F6F4] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)] sm:text-base lg:text-lg"
                 >
                   {current.subtitle}
                 </motion.p>
@@ -148,11 +160,14 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
                     hidden: { opacity: 0, y: 12 },
                     visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: HERO_EASE } },
                   }}
-                  className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/95 sm:text-sm"
+                  className="mt-5 flex flex-wrap items-center gap-2.5 sm:text-sm"
                 >
                   {badges.map((badge) => (
-                    <span key={badge} className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="h-4 w-4 text-bsr-orange" />
+                    <span
+                      key={badge}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-[#F7C948]" />
                       {badge}
                     </span>
                   ))}
@@ -168,14 +183,14 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
               >
                 <Link
                   href={current.ctaLink || "/properties"}
-                  className="group inline-flex items-center gap-2 rounded-full bg-bsr-red px-6 py-3 text-sm font-bold text-white shadow-lg ring-2 ring-white/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-bsr-red-dark hover:shadow-xl active:scale-[0.98] sm:px-7 sm:py-3.5 sm:text-base"
+                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0D8A4B] to-[#066335] px-6 py-3 text-sm font-bold text-white shadow-emerald ring-1 ring-white/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-[#0A743E] hover:to-[#044F2A] hover:shadow-xl active:scale-[0.98] sm:px-7 sm:py-3.5 sm:text-base"
                 >
                   {current.ctaText || "Explore Properties"}
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href={current.secondaryCtaLink || "/contact"}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-bsr-green active:scale-[0.98] sm:py-3.5 sm:text-base"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/95 px-6 py-3 text-sm font-semibold text-bsr-green shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-bsr-green-soft hover:text-bsr-green-deep active:scale-[0.98] sm:py-3.5 sm:text-base"
                 >
                   {current.secondaryCtaText || "Contact Us"}
                 </Link>
@@ -191,7 +206,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
               type="button"
               onClick={() => setIndex((prev) => (prev - 1 + slides.length) % slides.length)}
               aria-label="Previous slide"
-              className="absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-bsr-red lg:flex"
+              className="absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-bsr-green lg:flex"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -199,7 +214,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
               type="button"
               onClick={() => setIndex((prev) => (prev + 1) % slides.length)}
               aria-label="Next slide"
-              className="absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-bsr-red lg:flex"
+              className="absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-bsr-green lg:flex"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -218,7 +233,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
                 className={cn(
                   "h-2.5 rounded-full transition-all duration-300",
                   idx === index
-                    ? "w-8 bg-bsr-red ring-2 ring-white"
+                    ? "w-9 bg-[#F7C948] ring-2 ring-white/90"
                     : "w-2.5 bg-white/75 hover:bg-white"
                 )}
               />

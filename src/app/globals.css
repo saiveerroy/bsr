@@ -19,15 +19,15 @@
 
 @layer components {
   .btn-bsr-red {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-red px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-bsr-red-dark hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-red/40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0D8A4B] to-[#066335] px-5 py-2.5 text-sm font-semibold text-white shadow-emerald ring-1 ring-white/15 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:from-[#0A743E] hover:to-[#044F2A] hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-green/40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-bsr-green {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-bsr-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-bsr-green-light hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-green/40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#064B2B] to-[#0B6139] px-5 py-2.5 text-sm font-semibold text-white shadow-emerald transition-all duration-200 ease-out hover:-translate-y-0.5 hover:from-[#043920] hover:to-[#08512F] hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-green/40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-bsr-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-bsr-dark shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-bsr-green hover:text-bsr-green hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-green/20 disabled:pointer-events-none disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#DCE3DB] bg-white px-5 py-2.5 text-sm font-semibold text-bsr-dark shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-bsr-green hover:bg-bsr-green-soft/45 hover:text-bsr-green hover:shadow-md active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-bsr-green/20 disabled:pointer-events-none disabled:opacity-60;
   }
 
   .input-bsr {
@@ -39,7 +39,7 @@
   }
 
   .section-heading-line {
-    @apply h-[2px] w-10 sm:w-16 rounded-full bg-bsr-orange;
+    @apply h-[2.5px] w-10 sm:w-16 rounded-full bg-gradient-to-r from-bsr-gold via-bsr-orange to-bsr-red;
   }
 
   .skeleton-shimmer {

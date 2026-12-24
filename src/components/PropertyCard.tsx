@@ -8,8 +8,11 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   BedDouble,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Heart,
+  Images,
   MapPin,
   Maximize2,
   Tag,
@@ -52,11 +55,29 @@ export function PropertyCard({
   const router = useRouter();
   const [saved, setSaved] = useState(initialSaved);
   const [saving, setSaving] = useState(false);
+  const [imgIdx, setImgIdx] = useState(0);
 
-  const primaryImage =
-    property.images?.find((img) => img.isPrimary)?.url ||
-    property.images?.[0]?.url ||
-    "/images/hero-villa.jpg";
+  const orderedImages = [...(property.images || [])].sort(
+    (a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary))
+  );
+  const cardImages =
+    orderedImages.length > 0
+      ? orderedImages
+      : [{ url: "/images/hero-villa.jpg", alt: property.title }];
+  const currentImg = cardImages[imgIdx % cardImages.length] || cardImages[0];
+  const hasMultipleImages = cardImages.length > 1;
+
+  const prevImage = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setImgIdx((prev) => (prev - 1 + cardImages.length) % cardImages.length);
+  };
+
+  const nextImage = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setImgIdx((prev) => (prev + 1) % cardImages.length);
+  };
 
   const pricing = resolvePropertyPricing(property);
 
@@ -86,17 +107,41 @@ export function PropertyCard({
 
   if (layout === "list") {
     return (
-      <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover sm:flex-row">
+      <article className="group flex flex-col overflow-hidden rounded-2xl border border-bsr-border bg-white shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-bsr-green/35 hover:shadow-card-hover sm:flex-row">
         <Link
           href={`/properties/${property.slug}`}
           className="relative h-56 w-full shrink-0 overflow-hidden bg-slate-100 sm:h-auto sm:w-72"
         >
           <Image
-            src={primaryImage}
-            alt={property.title}
+            src={currentImg.url}
+            alt={currentImg.alt || property.title}
             fill
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
+          {hasMultipleImages && (
+            <>
+              <button
+                type="button"
+                onClick={prevImage}
+                aria-label="Previous property photo"
+                className="absolute left-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-90 backdrop-blur-sm transition hover:bg-bsr-green sm:opacity-0 sm:group-hover:opacity-100"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={nextImage}
+                aria-label="Next property photo"
+                className="absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-90 backdrop-blur-sm transition hover:bg-bsr-green sm:opacity-0 sm:group-hover:opacity-100"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <span className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                <Images className="h-3 w-3" />
+                {imgIdx + 1}/{cardImages.length}
+              </span>
+            </>
+          )}
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-bsr-green px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
               {property.category.name}
@@ -209,18 +254,60 @@ export function PropertyCard({
   }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-card-hover">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-bsr-border bg-white shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-bsr-green/35 hover:shadow-card-hover">
       {/* Property Image */}
       <Link
         href={`/properties/${property.slug}`}
         className="relative block h-52 overflow-hidden bg-slate-100"
       >
         <Image
-          src={primaryImage}
-          alt={property.title}
+          src={currentImg.url}
+          alt={currentImg.alt || property.title}
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
+        {hasMultipleImages && (
+          <>
+            <button
+              type="button"
+              onClick={prevImage}
+              aria-label="Previous property photo"
+              className="absolute left-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-90 backdrop-blur-sm transition hover:bg-bsr-green sm:opacity-0 sm:group-hover:opacity-100"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={nextImage}
+              aria-label="Next property photo"
+              className="absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-90 backdrop-blur-sm transition hover:bg-bsr-green sm:opacity-0 sm:group-hover:opacity-100"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <div className="absolute bottom-14 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1">
+              {cardImages.slice(0, 6).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`View photo ${idx + 1}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setImgIdx(idx);
+                  }}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all",
+                    idx === imgIdx ? "w-4 bg-white" : "w-1.5 bg-white/60 hover:bg-white"
+                  )}
+                />
+              ))}
+            </div>
+            <span className="absolute right-3 top-14 z-10 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+              <Images className="h-3 w-3" />
+              {imgIdx + 1}/{cardImages.length}
+            </span>
+          </>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent transition-opacity duration-300 group-hover:from-black/65" />
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
@@ -228,7 +315,7 @@ export function PropertyCard({
             {property.category.name}
           </span>
           {property.isFeatured ? (
-            <span className="rounded-full bg-bsr-orange px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            <span className="rounded-full bg-gradient-to-r from-[#D97706] to-[#B45309] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
               Featured
             </span>
           ) : null}
@@ -294,7 +381,7 @@ export function PropertyCard({
         </p>
 
         {/* Key Metrics */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2 rounded-xl bg-bsr-bg p-2.5 text-xs">
+        <div className="mt-3.5 grid grid-cols-2 gap-2 rounded-xl border border-bsr-border/70 bg-bsr-ivory p-2.5 text-xs">
           <div>
             <span className="block text-[10px] font-medium uppercase text-bsr-muted">
               Area

@@ -117,7 +117,7 @@ export function AdminShell({
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition",
                 active
-                  ? "bg-bsr-red text-white shadow-sm"
+                  ? "bg-[#0D8A4B] text-white shadow-sm"
                   : "text-emerald-100/85 hover:bg-white/10 hover:text-white"
               )}
             >
@@ -136,7 +136,7 @@ export function AdminShell({
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-bsr-red"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-[#0D8A4B]"
         >
           <LogOut className="h-4 w-4" /> Logout
         </button>

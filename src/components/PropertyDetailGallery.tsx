@@ -132,7 +132,7 @@ export function PropertyDetailGallery({
             type="button"
             onClick={() => setLightboxOpen(true)}
             aria-label="Open full screen viewer"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-bsr-red"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-bsr-green"
           >
             <Expand className="h-4 w-4" />
           </button>
@@ -145,7 +145,7 @@ export function PropertyDetailGallery({
               type="button"
               onClick={prev}
               aria-label="Previous image"
-              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-bsr-red"
+              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-bsr-green"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -153,7 +153,7 @@ export function PropertyDetailGallery({
               type="button"
               onClick={next}
               aria-label="Next image"
-              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-bsr-red"
+              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-bsr-green"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -176,7 +176,7 @@ export function PropertyDetailGallery({
               className={cn(
                 "relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-28",
                 i === activeIdx
-                  ? "border-bsr-red ring-2 ring-bsr-red/20"
+                  ? "border-bsr-green ring-2 ring-bsr-green/25"
                   : "border-transparent opacity-75 hover:opacity-100"
               )}
             >
@@ -212,7 +212,7 @@ export function PropertyDetailGallery({
             type="button"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close fullscreen gallery"
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-bsr-red"
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-bsr-green"
           >
             <X className="h-6 w-6" />
           </button>
@@ -222,14 +222,14 @@ export function PropertyDetailGallery({
               <button
                 type="button"
                 onClick={prev}
-                className="absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-bsr-red"
+                className="absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-bsr-green"
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
               <button
                 type="button"
                 onClick={next}
-                className="absolute right-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-bsr-red"
+                className="absolute right-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-bsr-green"
               >
                 <ChevronRight className="h-6 w-6" />
               </button>

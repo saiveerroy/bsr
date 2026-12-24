@@ -29,7 +29,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Quick Navigation"
-      className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-white/15 bg-gradient-to-r from-[#9C0000] via-bsr-red to-[#9C0000] px-2 py-1.5 shadow-[0_-6px_24px_rgba(0,0,0,0.18)] md:hidden"
+      className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-white/15 bg-gradient-to-r from-[#04331D] via-bsr-green to-[#04331D] px-2 py-1.5 shadow-[0_-6px_24px_rgba(0,0,0,0.18)] md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-4 divide-x divide-white/20">
         {NAV_ITEMS.map((item) => {
@@ -42,7 +42,7 @@ export function MobileBottomNav() {
                 className={cn(
                   "flex w-full flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-all",
                   active
-                    ? "bg-white text-bsr-red shadow-sm"
+                    ? "bg-white text-bsr-green shadow-sm"
                     : "text-white/95 hover:bg-white/10"
                 )}
               >

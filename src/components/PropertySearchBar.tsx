@@ -55,11 +55,11 @@ export function PropertySearchBar({
     >
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-100 bg-white p-4 shadow-floating transition-shadow duration-300 hover:shadow-[0_22px_50px_-10px_rgba(6,75,43,0.18)] sm:p-6"
+        className="rounded-2xl border border-bsr-border border-t-[3px] border-t-bsr-green bg-white/[0.98] p-4 shadow-floating backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_22px_50px_-10px_rgba(6,75,43,0.18)] sm:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-bsr-red">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bsr-green-soft text-bsr-green">
               <Home className="h-5 w-5" />
             </span>
             <h2 className="text-lg font-bold text-bsr-green sm:text-xl">

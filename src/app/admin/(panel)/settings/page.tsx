@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Save, ShieldCheck } from "lucide-react";
+import { FileUploadField } from "@/components/admin/FileUploadField";
 import type { SiteSettingsData } from "@/lib/site-data";
 
 export default function AdminSettingsPage() {
@@ -30,6 +31,7 @@ export default function AdminSettingsPage() {
         tagline: settings.tagline,
         categoriesSubtitle: settings.categoriesSubtitle,
         ownerName: settings.ownerName,
+        founderImageUrl: settings.founderImageUrl || "/images/founder-portrait.jpg",
         businessCategory: settings.businessCategory,
         gstNumber: settings.gstNumber,
         businessLocation: settings.businessLocation,
@@ -157,6 +159,28 @@ export default function AdminSettingsPage() {
               onChange={(e) => setSettings({ ...settings, closingStatement: e.target.value })}
               className="input-bsr"
             />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold">Founder / Proprietor Photo</label>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-bsr-bg p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={settings.founderImageUrl || "/images/founder-portrait.jpg"}
+                alt="Founder preview"
+                className="h-14 w-14 rounded-xl border border-slate-200 bg-white object-cover object-top"
+              />
+              <input
+                value={settings.founderImageUrl || ""}
+                onChange={(e) => setSettings({ ...settings, founderImageUrl: e.target.value })}
+                placeholder="/images/founder-portrait.jpg or uploaded URL"
+                className="input-bsr flex-1 min-w-[200px]"
+              />
+              <FileUploadField
+                folder="avatars"
+                label="Upload Founder Photo"
+                onUploaded={(url) => setSettings({ ...settings, founderImageUrl: url })}
+              />
+            </div>
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-semibold">Short Company Description</label>

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { AlertCircle, Loader2, Percent, Plus, Save, SlidersHorizontal, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Percent, Plus, Save, SlidersHorizontal, Star, Trash2 } from "lucide-react";
 import { FileUploadField } from "@/components/admin/FileUploadField";
 import { slugify } from "@/lib/format";
 
@@ -79,6 +79,8 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
       : []
   );
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [bulkUrlsOpen, setBulkUrlsOpen] = useState(false);
+  const [bulkUrlsInput, setBulkUrlsInput] = useState("");
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>(
     Array.isArray(initialData?.amenities)
       ? (initialData.amenities as Array<{ amenityId: string }>).map((a) => a.amenityId)
@@ -141,8 +143,35 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
     setCategoryDetails((prev) => ({ ...prev, [key]: val }));
 
   const addImage = (url: string) => {
-    if (!url.trim()) return;
-    setImages((prev) => [...prev, { url: url.trim(), alt: form.title, isPrimary: prev.length === 0 }]);
+    const trimmed = url.trim();
+    if (!trimmed) return;
+    setImages((prev) => [...prev, { url: trimmed, alt: form.title, isPrimary: prev.length === 0 }]);
+  };
+
+  const addImages = (urls: string[]) => {
+    const clean = urls.map((u) => u.trim()).filter(Boolean);
+    if (clean.length === 0) return;
+    setImages((prev) => [
+      ...prev,
+      ...clean.map((url, idx) => ({
+        url,
+        alt: form.title,
+        isPrimary: prev.length === 0 && idx === 0,
+      })),
+    ]);
+  };
+
+  const moveImage = (from: number, to: number) => {
+    if (to < 0 || to >= images.length) return;
+    const next = [...images];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    setImages(next.map((img, i) => ({ ...img, isPrimary: i === 0 })));
+  };
+
+  const setPrimaryImage = (idx: number) => {
+    if (idx === 0) return;
+    moveImage(idx, 0);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -998,15 +1027,27 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
 
       {/* Media, Documents & Plans */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-        <h2 className="text-base font-bold text-bsr-green">
-          6. Images, Video, Brochure, Floor Plan &amp; Layout Plan
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-bsr-green">
+              6. Multiple Images, Video, Brochure, Floor Plan &amp; Layout Plan
+            </h2>
+            <p className="text-xs text-bsr-muted">
+              Select multiple photos at once, reorder them, choose the primary cover photo, or add bulk URLs.
+            </p>
+          </div>
+          <span className="rounded-full bg-bsr-green-soft px-3 py-1 text-xs font-bold text-bsr-green">
+            {images.length} {images.length === 1 ? "Image" : "Images"} Attached
+          </span>
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <FileUploadField
             folder="properties"
-            label="Upload Property Image"
+            multiple
+            label="Upload Multiple Images"
             onUploaded={(url) => addImage(url)}
+            onUploadedMultiple={(urls) => addImages(urls)}
           />
           <div className="flex flex-1 gap-2 min-w-[240px]">
             <input
@@ -1026,27 +1067,115 @@ export function PropertyForm({ mode, initialData }: PropertyFormProps) {
               <Plus className="h-4 w-4" /> Add
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setBulkUrlsOpen((v) => !v)}
+            className="btn-bsr-outline px-3 py-2 text-xs"
+          >
+            {bulkUrlsOpen ? "Hide Bulk URLs" : "Add Bulk URLs"}
+          </button>
         </div>
 
+        {bulkUrlsOpen && (
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-bsr-bg p-3">
+            <label className="block text-xs font-semibold text-bsr-dark">
+              Paste multiple image URLs (one per line)
+            </label>
+            <textarea
+              rows={3}
+              value={bulkUrlsInput}
+              onChange={(e) => setBulkUrlsInput(e.target.value)}
+              placeholder={"/images/venture-plots-gate.jpg\n/images/venture-plots-layout.jpg\n/images/venture-plots-park.jpg"}
+              className="input-bsr text-xs"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                addImages(bulkUrlsInput.split(/\r?\n/));
+                setBulkUrlsInput("");
+                setBulkUrlsOpen(false);
+              }}
+              className="btn-bsr-green px-4 py-1.5 text-xs"
+            >
+              Add All URLs
+            </button>
+          </div>
+        )}
+
         {images.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {images.map((img, i) => (
               <div
                 key={`${img.url}-${i}`}
-                className="relative overflow-hidden rounded-xl border border-slate-200"
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
               >
                 <div className="relative h-28 bg-slate-100">
-                  <Image src={img.url} alt="Property" fill className="object-cover" />
-                </div>
-                <div className="flex items-center justify-between bg-white px-2 py-1.5 text-[11px]">
-                  <span className="font-bold text-bsr-green">{i === 0 ? "Primary" : `Photo ${i + 1}`}</span>
-                  <button
-                    type="button"
-                    onClick={() => setImages(images.filter((_, idx) => idx !== i))}
-                    className="text-bsr-red hover:underline"
+                  <Image src={img.url} alt={img.alt || "Property"} fill className="object-cover" />
+                  <span
+                    className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold shadow ${
+                      i === 0 ? "bg-bsr-green text-white" : "bg-black/60 text-white"
+                    }`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                    {i === 0 ? "Primary Cover" : `Photo ${i + 1}`}
+                  </span>
+                </div>
+                <div className="space-y-2 p-2">
+                  <input
+                    value={img.alt || ""}
+                    onChange={(e) => {
+                      const next = [...images];
+                      next[i] = { ...next[i], alt: e.target.value };
+                      setImages(next);
+                    }}
+                    placeholder="Caption / alt text"
+                    className="input-bsr py-1 text-[11px]"
+                  />
+                  <div className="flex items-center justify-between gap-1 text-[11px]">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={i === 0}
+                        onClick={() => moveImage(i, i - 1)}
+                        className="rounded border border-slate-200 p-1 text-bsr-dark hover:border-bsr-green disabled:opacity-35"
+                        title="Move left"
+                      >
+                        <ArrowLeft className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={i === images.length - 1}
+                        onClick={() => moveImage(i, i + 1)}
+                        className="rounded border border-slate-200 p-1 text-bsr-dark hover:border-bsr-green disabled:opacity-35"
+                        title="Move right"
+                      >
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                      {i !== 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPrimaryImage(i)}
+                          className="inline-flex items-center gap-1 rounded border border-bsr-green/30 bg-bsr-green-soft px-1.5 py-0.5 text-[10px] font-bold text-bsr-green hover:bg-bsr-green hover:text-white"
+                          title="Set as primary cover photo"
+                        >
+                          <Star className="h-2.5 w-2.5" /> Primary
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setImages(
+                          images
+                            .filter((_, idx) => idx !== i)
+                            .map((item, idx) => ({ ...item, isPrimary: idx === 0 }))
+                        )
+                      }
+                      className="rounded p-1 text-bsr-red hover:bg-red-50"
+                      title="Remove photo"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

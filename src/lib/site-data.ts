@@ -15,11 +15,18 @@ export type CoreActivityItem = {
   href: string;
 };
 
+export type FaqItem = {
+  question: string;
+  answer: string;
+  category?: string;
+};
+
 export type SiteSettingsData = {
   companyName: string;
   tagline: string;
   categoriesSubtitle: string;
   ownerName: string;
+  founderImageUrl: string;
   businessCategory: string;
   gstNumber: string;
   businessLocation: string;
@@ -48,6 +55,7 @@ export type SiteSettingsData = {
   };
   homepageSections: HomepageSectionConfig[];
   coreActivities: CoreActivityItem[];
+  faqs: FaqItem[];
   whyChooseUs: Array<{
     title: string;
     description: string;
@@ -84,6 +92,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   tagline: "Keys to Your Dream Home",
   categoriesSubtitle: "Ventures | Farmlands | Constructions",
   ownerName: "Basheer Baig",
+  founderImageUrl: "/images/founder-portrait.jpg",
   businessCategory: "Property Developers",
   gstNumber: "37CMMPS8412E1ZP",
   businessLocation: "Rajahmundry, Andhra Pradesh",
@@ -125,8 +134,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
     { id: "whyChoose", label: "Why Choose BSR Developers", visible: true, order: 8 },
     { id: "gallery", label: "Project Gallery", visible: true, order: 9 },
     { id: "testimonials", label: "Customer Testimonials", visible: true, order: 10 },
-    { id: "siteVisit", label: "Schedule a Site Visit CTA", visible: true, order: 11 },
-    { id: "contact", label: "Contact Section", visible: true, order: 12 },
+    { id: "faq", label: "Frequently Asked Questions (FAQ)", visible: true, order: 11 },
+    { id: "siteVisit", label: "Schedule a Site Visit CTA", visible: true, order: 12 },
+    { id: "contact", label: "Contact Section", visible: true, order: 13 },
   ],
   coreActivities: [
     {
@@ -177,6 +187,44 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
         "Premium villas offering comfort, privacy and quality living.",
       icon: "Castle",
       href: "/villas",
+    },
+  ],
+  faqs: [
+    {
+      category: "Properties",
+      question: "What types of properties does BSR Developers offer?",
+      answer:
+        "BSR Developers offers land development, residential layouts and open plots, gated communities, group housing, modern apartments, independent houses, luxury villas, and agricultural farmlands in Rajahmundry and Andhra Pradesh.",
+    },
+    {
+      category: "Office & Contact",
+      question: "Where is the BSR Developers office located and how can I reach your team?",
+      answer:
+        "Visit our office at Vidyuth Colony, 6th Street, Av Ppa Rao Road, Rajahmundry – 533106, Andhra Pradesh, India. You can call or message us on WhatsApp at 9581789666, or email basheerbaig666@gmail.com.",
+    },
+    {
+      category: "Site Visits",
+      question: "How do I schedule a guided site visit?",
+      answer:
+        "Use the Book Site Visit page on our website, call 9581789666, or send a WhatsApp message with the property you are interested in. Our team will confirm your preferred date and time slot.",
+    },
+    {
+      category: "Transparency",
+      question: "Are layout plans and applicable statutory approval details shared before buying?",
+      answer:
+        "Yes. Transparent dealings are central to BSR Developers. Relevant layout details, applicable statutory approvals, and available property documents are shared during consultations and guided site visits before any purchase commitment.",
+    },
+    {
+      category: "Pricing",
+      question: "How are property prices and special offers displayed?",
+      answer:
+        "Pricing depends on the property category, area, and configuration. Valid admin-configured discount offers are clearly displayed on listings, and properties marked \"Price on Request\" can be confirmed directly with our office.",
+    },
+    {
+      category: "Account",
+      question: "Do I need an account to browse listings or send an enquiry?",
+      answer:
+        "No. You can freely browse all properties, submit enquiries, and request site visits without registering. Creating an optional customer account lets you save favorite properties and track your enquiries and site visit requests.",
     },
   ],
   whyChooseUs: [
@@ -312,6 +360,7 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
     const seo = isOldPlaceholder ? {} : rawSeo;
     const homepageSections = map.get("homepageSections") as HomepageSectionConfig[] | undefined;
     const coreActivities = map.get("coreActivities") as CoreActivityItem[] | undefined;
+    const faqs = map.get("faqs") as FaqItem[] | undefined;
     const whyChooseUs = isOldPlaceholder
       ? undefined
       : (map.get("whyChooseUs") as SiteSettingsData["whyChooseUs"] | undefined);
@@ -353,6 +402,21 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
       }
       mergedSections = withoutActivities.map((s, i) => ({ ...s, order: i + 1 }));
     }
+    if (!mergedSections.some((s) => s.id === "faq")) {
+      const faqItem: HomepageSectionConfig = {
+        id: "faq",
+        label: "Frequently Asked Questions (FAQ)",
+        visible: true,
+        order: 11,
+      };
+      const copy = [...mergedSections];
+      const siteVisitIdx = copy.findIndex((s) => s.id === "siteVisit");
+      const contactIdx = copy.findIndex((s) => s.id === "contact");
+      const insertAt =
+        siteVisitIdx !== -1 ? siteVisitIdx : contactIdx !== -1 ? contactIdx : copy.length;
+      copy.splice(insertAt, 0, faqItem);
+      mergedSections = copy.map((s, i) => ({ ...s, order: i + 1 }));
+    }
 
     return {
       ...DEFAULT_SITE_SETTINGS,
@@ -364,6 +428,10 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
         Array.isArray(coreActivities) && coreActivities.length > 0
           ? coreActivities
           : DEFAULT_SITE_SETTINGS.coreActivities,
+      faqs:
+        Array.isArray(faqs) && faqs.length > 0
+          ? faqs
+          : DEFAULT_SITE_SETTINGS.faqs,
       whyChooseUs:
         Array.isArray(whyChooseUs) && whyChooseUs.length > 0
           ? whyChooseUs

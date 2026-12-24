@@ -10,6 +10,7 @@ const KEY_PERMISSION_MAP: Record<string, string> = {
   homepageSections: "content.manage",
   whyChooseUs: "content.manage",
   coreActivities: "content.manage",
+  faqs: "content.manage",
   aboutContent: "content.manage",
   footerContent: "content.manage",
   legalContent: "content.manage",
