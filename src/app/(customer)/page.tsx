@@ -22,7 +22,6 @@ import {
   DEMO_GALLERY,
   DEMO_PROJECTS,
   DEMO_PROPERTIES,
-  DEMO_SERVICES,
   DEMO_TESTIMONIALS,
   hasLiveDatabaseConfig,
 } from "@/lib/demo-data";
@@ -51,11 +50,9 @@ export default async function HomePage() {
     featuredProperties,
     latestProperties,
     projects,
-    services,
     galleryItems,
     testimonials,
     amenities,
-    allLocations,
   ] = await Promise.all([
     getSiteSettings(),
     getCurrentCustomer().catch(() => null),
@@ -116,15 +113,6 @@ export default async function HomePage() {
           .catch(() => DEMO_PROJECTS)
       : Promise.resolve(DEMO_PROJECTS),
     dbReady
-      ? prisma.service
-          .findMany({
-            where: { isActive: true, isFeatured: true },
-            orderBy: { sortOrder: "asc" },
-            take: 6,
-          })
-          .catch(() => DEMO_SERVICES.slice(0, 6))
-      : Promise.resolve(DEMO_SERVICES.slice(0, 6)),
-    dbReady
       ? prisma.galleryItem
           .findMany({
             where: { isPublished: true, mediaType: "IMAGE" },
@@ -145,15 +133,6 @@ export default async function HomePage() {
     dbReady
       ? prisma.amenity.findMany({ orderBy: { name: "asc" } }).catch(() => DEMO_AMENITIES)
       : Promise.resolve(DEMO_AMENITIES),
-    dbReady
-      ? prisma.property
-          .findMany({
-            where: { isPublished: true, isArchived: false },
-            select: { location: true },
-            distinct: ["location"],
-          })
-          .catch(() => DEMO_PROPERTIES.map((p) => ({ location: p.location })))
-      : Promise.resolve(DEMO_PROPERTIES.map((p) => ({ location: p.location }))),
   ]);
 
   let savedIds: string[] = [];
@@ -163,8 +142,6 @@ export default async function HomePage() {
       .catch(() => []);
     savedIds = saved.map((s) => s.propertyId);
   }
-
-  const locations = allLocations.map((l) => l.location).filter(Boolean);
 
   const orderedSections = [...settings.homepageSections]
     .filter((s) => s.visible)
@@ -182,7 +159,6 @@ export default async function HomePage() {
           <PropertySearchBar
             key="search"
             categories={categories}
-            locations={locations}
             amenities={amenities}
           />
         );
@@ -463,56 +439,6 @@ export default async function HomePage() {
                 </Link>
               </ScrollReveal>
             </div>
-          </section>
-        );
-
-      case "services":
-        return (
-          <section key="services" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-            <ScrollReveal className="text-center">
-              <div className="section-heading-wrap">
-                <span className="section-heading-line" />
-                <h2 className="text-2xl font-extrabold text-bsr-green sm:text-3xl">
-                  Our <span className="text-bsr-red">Services</span>
-                </h2>
-                <span className="section-heading-line" />
-              </div>
-              <p className="mt-2 text-sm text-bsr-muted">
-                Comprehensive real estate development, farmland creation, construction, and buyer assistance
-              </p>
-            </ScrollReveal>
-
-            <StaggerGrid className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((svc) => (
-                <StaggerItem key={svc.id}>
-                  <Link
-                    href={`/services/${svc.slug}`}
-                    className="group flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card transition hover:-translate-y-1 hover:border-bsr-green/40 hover:shadow-card-hover"
-                  >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bsr-green-soft text-bsr-green transition group-hover:bg-bsr-green group-hover:text-white">
-                      <DynamicIcon name={svc.icon} className="h-6 w-6" />
-                    </div>
-                    <h3 className="mt-4 text-lg font-bold text-bsr-dark group-hover:text-bsr-green">
-                      {svc.title}
-                    </h3>
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-bsr-muted">
-                      {svc.shortDescription}
-                    </p>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-bsr-red">
-                      Learn More
-                      <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-                    </span>
-                  </Link>
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
-
-            <ScrollReveal className="mt-8 text-center" delay={0.1}>
-              <Link href="/services" className="btn-bsr-outline">
-                View All Services
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </ScrollReveal>
           </section>
         );
 

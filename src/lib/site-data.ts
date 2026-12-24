@@ -118,16 +118,15 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
     { id: "hero", label: "Hero Banner Carousel", visible: true, order: 1 },
     { id: "search", label: "Property Search Panel", visible: true, order: 2 },
     { id: "categories", label: "Explore by Category", visible: true, order: 3 },
-    { id: "activities", label: "Our Core Business Activities", visible: true, order: 4 },
-    { id: "featured", label: "Featured Properties", visible: true, order: 5 },
-    { id: "latest", label: "Latest Properties", visible: true, order: 6 },
-    { id: "projects", label: "Our Projects", visible: true, order: 7 },
-    { id: "services", label: "Our Services", visible: true, order: 8 },
-    { id: "whyChoose", label: "Why Choose BSR Developers", visible: true, order: 9 },
-    { id: "gallery", label: "Project Gallery", visible: true, order: 10 },
-    { id: "testimonials", label: "Customer Testimonials", visible: true, order: 11 },
-    { id: "siteVisit", label: "Schedule a Site Visit CTA", visible: true, order: 12 },
-    { id: "contact", label: "Contact Section", visible: true, order: 13 },
+    { id: "featured", label: "Featured Properties", visible: true, order: 4 },
+    { id: "latest", label: "Latest Properties", visible: true, order: 5 },
+    { id: "projects", label: "Our Projects", visible: true, order: 6 },
+    { id: "activities", label: "Our Core Business Activities", visible: true, order: 7 },
+    { id: "whyChoose", label: "Why Choose BSR Developers", visible: true, order: 8 },
+    { id: "gallery", label: "Project Gallery", visible: true, order: 9 },
+    { id: "testimonials", label: "Customer Testimonials", visible: true, order: 10 },
+    { id: "siteVisit", label: "Schedule a Site Visit CTA", visible: true, order: 11 },
+    { id: "contact", label: "Contact Section", visible: true, order: 12 },
   ],
   coreActivities: [
     {
@@ -326,13 +325,33 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
       ? {}
       : (map.get("legalContent") as Partial<SiteSettingsData["legalContent"]>) || {};
 
-    // Ensure "activities" section appears even if DB had the earlier 12-section array
-    let mergedSections =
+    // Migrate stored homepageSections: remove "services" and place "activities" in its slot
+    let mergedSections: HomepageSectionConfig[] =
       Array.isArray(homepageSections) && homepageSections.length > 0
-        ? homepageSections
+        ? [...homepageSections].sort((a, b) => a.order - b.order)
         : DEFAULT_SITE_SETTINGS.homepageSections;
-    if (!mergedSections.some((s) => s.id === "activities")) {
-      mergedSections = DEFAULT_SITE_SETTINGS.homepageSections;
+    const hasServicesSection = mergedSections.some((s) => s.id === "services");
+    const existingActivities = mergedSections.find((s) => s.id === "activities");
+    if (hasServicesSection || !existingActivities) {
+      const activitiesItem: HomepageSectionConfig = existingActivities ?? {
+        id: "activities",
+        label: "Our Core Business Activities",
+        visible: true,
+        order: 7,
+      };
+      const withoutActivities = mergedSections.filter((s) => s.id !== "activities");
+      const servicesIdx = withoutActivities.findIndex((s) => s.id === "services");
+      if (servicesIdx !== -1) {
+        withoutActivities.splice(servicesIdx, 1, activitiesItem);
+      } else {
+        const projectsIdx = withoutActivities.findIndex((s) => s.id === "projects");
+        if (projectsIdx !== -1) {
+          withoutActivities.splice(projectsIdx + 1, 0, activitiesItem);
+        } else {
+          withoutActivities.push(activitiesItem);
+        }
+      }
+      mergedSections = withoutActivities.map((s, i) => ({ ...s, order: i + 1 }));
     }
 
     return {

@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth";
 import { DEMO_CATEGORIES, DEMO_PROPERTIES, hasLiveDatabaseConfig } from "@/lib/demo-data";
 import { PropertyListingsClient } from "@/components/PropertyListingsClient";
-import { formatExactINR, resolvePropertyPricing } from "@/lib/format";
 
 type CategoryConfig = {
   slug: string;
@@ -113,72 +112,6 @@ export async function CategoryPageView({ config }: { config: CategoryConfig }) {
           </div>
         </div>
       </section>
-
-      {/* Category-Specific Comparison Snapshot */}
-      {initialItems.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-bsr-green-soft/50 px-5 py-3.5">
-              <h2 className="text-sm font-bold text-bsr-green">
-                Quick {config.heading} Specification Matrix
-              </h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-100 text-left text-xs">
-                <thead className="bg-slate-50 font-semibold text-bsr-muted">
-                  <tr>
-                    <th className="px-4 py-3">Property</th>
-                    <th className="px-4 py-3">Location</th>
-                    <th className="px-4 py-3">Size / Area</th>
-                    <th className="px-4 py-3">Key Category Details</th>
-                    <th className="px-4 py-3">Price</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {initialItems.slice(0, 5).map((item) => {
-                    const details =
-                      item.categoryDetails && typeof item.categoryDetails === "object"
-                        ? (item.categoryDetails as Record<string, string | number>)
-                        : {};
-                    const summaryChips = Object.entries(details)
-                      .slice(0, 4)
-                      .map(([k, v]) => {
-                        const label = k.replace(/([A-Z])/g, " $1");
-                        const val =
-                          typeof v === "number" && k.toLowerCase().includes("price")
-                            ? formatExactINR(v)
-                            : String(v);
-                        return `${label}: ${val}`;
-                      });
-                    return (
-                      <tr key={item.id} className="hover:bg-bsr-bg/60">
-                        <td className="px-4 py-3 font-bold text-bsr-dark">
-                          <Link
-                            href={`/properties/${item.slug}`}
-                            className="hover:text-bsr-green hover:underline"
-                          >
-                            {item.title}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-3 text-bsr-muted">{item.location}</td>
-                        <td className="px-4 py-3 font-semibold">
-                          {item.area.toLocaleString("en-IN")} {item.areaUnit}
-                        </td>
-                        <td className="px-4 py-3 text-bsr-muted">
-                          {summaryChips.length > 0 ? summaryChips.join(" • ") : item.facing || "—"}
-                        </td>
-                        <td className="px-4 py-3 font-bold text-bsr-red">
-                          {resolvePropertyPricing(item).displayPrice}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Full Interactive Listings */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

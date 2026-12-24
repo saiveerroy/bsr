@@ -3,21 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Home, Loader2, MapPin, Maximize2, Search, SlidersHorizontal } from "lucide-react";
+import { Home, Loader2, Maximize2, Search, SlidersHorizontal } from "lucide-react";
 
 type SearchBarProps = {
   categories: Array<{ id: string; name: string; slug: string }>;
-  locations: string[];
   amenities?: Array<{ id: string; name: string }>;
 };
 
 export function PropertySearchBar({
   categories,
-  locations,
   amenities = [],
 }: SearchBarProps) {
   const router = useRouter();
-  const [location, setLocation] = useState("");
   const [category, setCategory] = useState("");
   const [area, setArea] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -37,7 +34,6 @@ export function PropertySearchBar({
     e.preventDefault();
     setSearching(true);
     const params = new URLSearchParams();
-    if (location.trim()) params.set("location", location.trim());
     if (category) params.set("category", category);
     if (area.trim()) params.set("minArea", area.trim());
     if (minBudget) params.set("minBudget", minBudget);
@@ -82,24 +78,7 @@ export function PropertySearchBar({
         </div>
 
         {/* Primary Search Row */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="relative">
-            <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-bsr-red" />
-            <input
-              type="text"
-              list="bsr-locations-datalist"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Location (e.g. Rajahmundry, Vidyuth Colony...)"
-              className="input-bsr pl-10"
-            />
-            <datalist id="bsr-locations-datalist">
-              {locations.map((loc) => (
-                <option key={loc} value={loc} />
-              ))}
-            </datalist>
-          </div>
-
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="relative">
             <Home className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-bsr-red" />
             <select

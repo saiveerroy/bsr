@@ -152,15 +152,6 @@ export default async function PropertyDetailsPage({
     property.categoryDetails && typeof property.categoryDetails === "object"
       ? (property.categoryDetails as Record<string, string | number | null | undefined>)
       : {};
-  const customVariations = Array.isArray(property.customVariations)
-    ? (property.customVariations as Array<{
-        name: string;
-        value: string;
-        price?: string;
-        area?: string;
-        status?: string;
-      }>)
-    : [];
 
   const pricing = resolvePropertyPricing(property);
   const mapEmbed = getSafeMapEmbedUrl(property.mapUrl, property.location);
@@ -414,47 +405,6 @@ export default async function PropertyDetailsPage({
                 </div>
               )}
             </div>
-
-            {/* Custom Property Variations & Options */}
-            {customVariations.length > 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-bsr-green">
-                  Property Variations &amp; Available Options
-                </h2>
-                <div className="mt-4 overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-100 text-left text-sm">
-                    <thead className="bg-bsr-bg text-xs font-bold uppercase tracking-wider text-bsr-muted">
-                      <tr>
-                        <th className="px-4 py-2.5">Attribute</th>
-                        <th className="px-4 py-2.5">Option / Detail</th>
-                        <th className="px-4 py-2.5">Area</th>
-                        <th className="px-4 py-2.5">Price</th>
-                        <th className="px-4 py-2.5">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {customVariations.map((v, i) => (
-                        <tr key={i} className="hover:bg-bsr-bg/50">
-                          <td className="px-4 py-3 font-semibold text-bsr-green">{v.name}</td>
-                          <td className="px-4 py-3 font-medium text-bsr-dark">{v.value}</td>
-                          <td className="px-4 py-3 text-bsr-muted">{v.area || "—"}</td>
-                          <td className="px-4 py-3 font-bold text-bsr-red">{v.price || "—"}</td>
-                          <td className="px-4 py-3">
-                            {v.status ? (
-                              <span className="rounded-full bg-bsr-green-soft px-2.5 py-0.5 text-xs font-semibold text-bsr-green">
-                                {v.status}
-                              </span>
-                            ) : (
-                              "—"
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
 
             {/* Category-Specific Property Highlights */}
             {categoryDetailEntries.length > 0 && (

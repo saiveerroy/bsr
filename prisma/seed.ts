@@ -187,6 +187,18 @@ async function main() {
     existingGenVal.email === "info@bsrdevelopers.example" ||
     String(existingGenVal.officeAddress || "").includes("Configure official BSR Developers");
 
+  const existingSectionsRow = await prisma.websiteSetting.findUnique({
+    where: { key: "homepageSections" },
+  });
+  const existingSections = Array.isArray(existingSectionsRow?.value)
+    ? (existingSectionsRow.value as Array<{ id?: string }>)
+    : [];
+  const shouldUpgradeSections =
+    shouldUpgradePlaceholders ||
+    !existingSectionsRow ||
+    existingSections.some((s) => s.id === "services") ||
+    !existingSections.some((s) => s.id === "activities");
+
   const settingsEntries = [
     {
       key: "general",
@@ -223,9 +235,12 @@ async function main() {
   ];
 
   for (const entry of settingsEntries) {
+    const shouldUpdate =
+      (shouldUpgradePlaceholders && entry.key !== "socialLinks") ||
+      (entry.key === "homepageSections" && shouldUpgradeSections);
     await prisma.websiteSetting.upsert({
       where: { key: entry.key },
-      update: shouldUpgradePlaceholders && entry.key !== "socialLinks" ? { value: entry.value, description: entry.description } : {},
+      update: shouldUpdate ? { value: entry.value, description: entry.description } : {},
       create: entry,
     });
   }
