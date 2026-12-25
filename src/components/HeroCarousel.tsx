@@ -60,7 +60,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
 
   return (
     <section className="relative overflow-hidden bg-[#062E1C]">
-      <div className="relative h-[460px] sm:h-[510px] lg:h-[590px]">
+      <div className="relative min-h-[500px] sm:min-h-[540px] lg:h-[600px]">
         {/* Background Image Crossfade + Subtle Ken Burns Zoom */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -84,16 +84,16 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
         </AnimatePresence>
 
         {/* Persistent Top-Right BSR Brand Logo */}
-        <div className="pointer-events-none absolute right-4 top-4 z-20 sm:right-6 sm:top-6 lg:right-8 lg:top-8">
+        <div className="pointer-events-none absolute right-3 top-3 z-20 sm:right-6 sm:top-5 lg:right-8 lg:top-6">
           <BsrLogo
             variant="dark"
             size="sm"
-            className="bg-white/95 shadow-lg ring-1 ring-white/60 backdrop-blur-md sm:px-3.5 sm:py-2"
+            className="bg-white/95 shadow-lg ring-1 ring-white/60 backdrop-blur-md px-2 py-1 sm:px-3.5 sm:py-2 [&_img]:h-7 sm:[&_img]:h-10"
           />
         </div>
 
         {/* Staggered Editorial Text Reveal */}
-        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-12 pt-14 sm:px-6 sm:pt-0 lg:px-8">
+        <div className="relative z-10 mx-auto flex min-h-[500px] max-w-7xl flex-col justify-center px-4 pb-16 pt-20 sm:min-h-[540px] sm:px-6 sm:pb-20 sm:pt-16 lg:h-full lg:min-h-0 lg:px-8 lg:pb-24 lg:pt-12">
           <AnimatePresence mode="wait">
             <motion.div
               key={`copy-${current.id}`}
@@ -112,7 +112,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
                   hidden: { opacity: 0, y: 14 },
                   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: HERO_EASE } },
                 }}
-                className="inline-flex items-center gap-2 rounded-full border border-[#F7C948]/45 bg-[#064B2B]/90 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#FEF3C7] shadow-sm backdrop-blur-md sm:text-xs"
+                className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#F7C948]/45 bg-[#064B2B]/90 px-3.5 py-1 text-[11px] font-semibold leading-snug tracking-wider text-[#FEF3C7] shadow-sm backdrop-blur-md sm:text-xs"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[#F7C948]" />
                 BSR DEVELOPERS • RAJAHMUNDRY, ANDHRA PRADESH
@@ -223,7 +223,7 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
 
         {/* Animated Carousel Indicators */}
         {slides.length > 1 && (
-          <div className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 sm:bottom-14">
+          <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 lg:bottom-14">
             {slides.map((s, idx) => (
               <button
                 key={s.id}

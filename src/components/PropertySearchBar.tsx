@@ -51,7 +51,7 @@ export function PropertySearchBar({
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-20 mx-auto -mt-10 max-w-6xl px-4 sm:px-6 lg:px-8"
+      className="relative z-20 mx-auto mt-4 max-w-6xl px-4 sm:mt-6 sm:px-6 lg:-mt-10 lg:px-8"
     >
       <form
         onSubmit={handleSubmit}
