@@ -29,7 +29,8 @@ export function BsrLogo({ variant = "light", size = "md", className }: BsrLogoPr
           height={510}
           priority
           sizes="100vw"
-          className="mx-auto block h-auto w-full max-w-[1520px] object-contain sm:max-h-[125px] md:max-h-[140px] lg:max-h-[155px]"
+          quality={95}
+          className="block h-auto w-full"
         />
       </div>
     );
