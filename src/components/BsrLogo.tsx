@@ -2,56 +2,49 @@ import Image from "next/image";
 import { cn } from "@/lib/format";
 
 type BsrLogoProps = {
-  variant?: "banner" | "light" | "dark";
+  variant?: "light" | "dark";
   size?: "sm" | "md" | "lg";
   className?: string;
 };
 
 const sizeMap = {
-  sm: "w-full max-w-[220px]",
-  md: "w-full max-w-[300px]",
-  lg: "w-full max-w-[360px]",
+  sm: { width: 112, height: 64, imgClass: "h-10 w-auto" },
+  md: { width: 148, height: 84, imgClass: "h-12 md:h-14 w-auto" },
+  lg: { width: 200, height: 114, imgClass: "h-16 md:h-20 w-auto" },
 };
 
 export function BsrLogo({ variant = "light", size = "md", className }: BsrLogoProps) {
-  if (variant === "banner") {
+  const dims = sizeMap[size];
+
+  if (variant === "dark") {
     return (
       <div
         className={cn(
-          "w-full overflow-hidden bg-gradient-to-r from-[#002875] via-[#013B99] to-[#002875]",
+          "inline-flex items-center justify-center rounded-2xl bg-white px-3 py-1.5 shadow-md ring-1 ring-white/25",
           className
         )}
       >
         <Image
           src="/images/bsr-logo.jpg"
           alt="BSR Developers — Ventures | Farmlands | Constructions — Keys to your Dream Home"
-          width={1600}
-          height={510}
+          width={dims.width}
+          height={dims.height}
           priority
-          sizes="100vw"
-          className="mx-auto block h-auto w-full object-contain sm:h-[104px] sm:w-auto lg:h-[124px]"
+          className={cn("object-contain", dims.imgClass)}
         />
       </div>
     );
   }
 
   return (
-    <div
-      className={cn(
-        "inline-block overflow-hidden rounded-xl bg-[#01358C] shadow-md",
-        variant === "dark" ? "ring-1 ring-white/20" : "ring-1 ring-slate-200/80",
-        sizeMap[size],
-        className
-      )}
-    >
+    <div className={cn("inline-flex items-center", className)}>
       <Image
         src="/images/bsr-logo.jpg"
         alt="BSR Developers — Ventures | Farmlands | Constructions — Keys to your Dream Home"
-        width={1600}
-        height={510}
+        width={dims.width}
+        height={dims.height}
         priority
-        sizes={size === "sm" ? "220px" : size === "md" ? "300px" : "360px"}
-        className="block h-auto w-full object-contain"
+        className={cn("object-contain", dims.imgClass)}
       />
     </div>
   );
