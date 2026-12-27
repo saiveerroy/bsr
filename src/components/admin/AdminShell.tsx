@@ -94,7 +94,7 @@ export function AdminShell({
     <div className="flex h-full flex-col bg-[#053820] text-emerald-50">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
         <Link href="/admin" onClick={() => setMobileOpen(false)}>
-          <BsrLogo variant="dark" size="sm" />
+          <BsrLogo variant="dark" size="sm" className="w-full max-w-[180px]" />
         </Link>
         <button
           type="button"

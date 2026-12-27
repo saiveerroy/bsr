@@ -73,7 +73,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#042E1B] via-bsr-green to-[#074226] px-4 py-12">
       <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
         <div className="border-b border-slate-100 bg-bsr-bg px-7 py-6 text-center">
-          <BsrLogo size="md" />
+          <BsrLogo size="md" className="w-full max-w-[240px]" />
           <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-bsr-green-soft px-3 py-1 text-xs font-bold text-bsr-green">
             <ShieldCheck className="h-3.5 w-3.5" />
             Admin &amp; Property Management Portal

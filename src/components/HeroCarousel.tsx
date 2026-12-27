@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
-import { BsrLogo } from "@/components/BsrLogo";
 import { cn } from "@/lib/format";
 
 const HERO_EASE = [0.22, 1, 0.36, 1] as const;
@@ -83,17 +82,8 @@ export function HeroCarousel({ banners }: { banners: HeroBannerItem[] }) {
           </motion.div>
         </AnimatePresence>
 
-        {/* Persistent Top-Right BSR Brand Logo */}
-        <div className="pointer-events-none absolute right-3 top-3 z-20 sm:right-6 sm:top-5 lg:right-8 lg:top-6">
-          <BsrLogo
-            variant="dark"
-            size="sm"
-            className="bg-white/95 shadow-lg ring-1 ring-white/60 backdrop-blur-md px-2 py-1 sm:px-3.5 sm:py-2 [&_img]:h-7 sm:[&_img]:h-10"
-          />
-        </div>
-
         {/* Staggered Editorial Text Reveal */}
-        <div className="relative z-10 mx-auto flex min-h-[500px] max-w-7xl flex-col justify-center px-4 pb-16 pt-20 sm:min-h-[540px] sm:px-6 sm:pb-20 sm:pt-16 lg:h-full lg:min-h-0 lg:px-8 lg:pb-24 lg:pt-12">
+        <div className="relative z-10 mx-auto flex min-h-[500px] max-w-7xl flex-col justify-center px-4 pb-16 pt-10 sm:min-h-[540px] sm:px-6 sm:pb-20 sm:pt-12 lg:h-full lg:min-h-0 lg:px-8 lg:pb-24 lg:pt-12">
           <AnimatePresence mode="wait">
             <motion.div
               key={`copy-${current.id}`}

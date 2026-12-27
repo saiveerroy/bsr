@@ -79,9 +79,19 @@ export function CustomerShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-bsr-bg">
-      {/* Top Info Bar (Desktop Only) */}
-      <div className="no-print hidden border-b border-emerald-950/30 bg-gradient-to-r from-[#04331D] via-[#064B2B] to-[#085431] text-xs text-white/95 lg:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-2">
+      {/* Top Brand Banner (Above Contact Strip) */}
+      <Link
+        href="/"
+        aria-label="BSR Developers Home"
+        className="no-print block w-full"
+      >
+        <BsrLogo variant="banner" />
+      </Link>
+
+      {/* Info & Contact Strip (Directly Beneath Top Banner) */}
+      <div className="no-print border-b border-emerald-950/30 bg-gradient-to-r from-[#04331D] via-[#064B2B] to-[#085431] text-white/95">
+        {/* Desktop Info Bar */}
+        <div className="mx-auto hidden max-w-7xl items-center justify-between px-6 py-2 text-xs lg:flex">
           <div className="flex items-center gap-4">
             <span className="font-semibold tracking-wide text-[#FEF6E4]">
               {settings.categoriesSubtitle}
@@ -118,6 +128,34 @@ export function CustomerShell({
             </Link>
           </div>
         </div>
+
+        {/* Mobile / Tablet Compact Info Bar */}
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 text-[11px] lg:hidden">
+          <span className="truncate font-medium text-emerald-100/95">
+            Rajahmundry, AP
+          </span>
+          <div className="flex shrink-0 items-center gap-3">
+            <a
+              href={buildTelUrl(settings.phonePrimary)}
+              className="inline-flex items-center gap-1 font-semibold transition-colors hover:text-[#F7C948]"
+            >
+              <PhoneCall className="h-3 w-3 text-[#F7C948]" />
+              {settings.phonePrimary}
+            </a>
+            <a
+              href={buildWhatsAppUrl(
+                settings.whatsappNumber,
+                "Hello BSR Developers, I would like information about your properties."
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-emerald-100 transition-colors hover:text-[#F7C948]"
+            >
+              <MessageCircle className="h-3 w-3 text-[#F7C948]" />
+              WhatsApp
+            </a>
+          </div>
+        </div>
       </div>
 
       {/* Main Sticky Header */}
@@ -129,37 +167,30 @@ export function CustomerShell({
             : "border-slate-200/70 bg-white shadow-sm"
         )}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-3 sm:px-6 lg:h-[76px]">
-          {/* Left: Hamburger (Mobile/Tablet) + Logo (Desktop) */}
-          <div className="flex items-center gap-2 lg:gap-3">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:h-[64px]">
+          {/* Left: Hamburger (Mobile/Tablet) */}
+          <div className="flex items-center lg:hidden">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-bsr-red transition-all duration-200 hover:bg-red-50 active:scale-95 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-bsr-green transition-all duration-200 hover:bg-bsr-green-soft active:scale-95"
             >
               <Menu className="h-6 w-6" strokeWidth={2.5} />
             </button>
-            <Link
-              href="/"
-              className="hidden transition-transform duration-200 hover:scale-[1.03] lg:inline-flex"
-              aria-label="BSR Developers Home"
-            >
-              <BsrLogo size="md" />
-            </Link>
           </div>
 
           {/* Center: Mobile Brand Logo */}
           <Link
             href="/"
-            className="inline-flex items-center transition-transform duration-200 hover:scale-[1.03] lg:hidden"
+            className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02] lg:hidden"
             aria-label="BSR Developers Home"
           >
-            <BsrLogo size="sm" />
+            <BsrLogo size="sm" className="max-w-[152px] sm:max-w-[195px]" />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary Navigation">
+          <nav className="hidden items-center gap-1.5 lg:flex" aria-label="Primary Navigation">
             {DESKTOP_LINKS.map((item) => {
               const active =
                 item.href === "/"
@@ -177,10 +208,10 @@ export function CustomerShell({
                     <Link
                       href={item.href}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-200",
+                        "inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors duration-200",
                         active
-                          ? "text-bsr-red"
-                          : "text-bsr-dark hover:bg-bsr-green-soft/60 hover:text-bsr-green"
+                          ? "bg-bsr-green text-white shadow-sm"
+                          : "text-bsr-dark hover:bg-bsr-green-soft/70 hover:text-bsr-green"
                       )}
                     >
                       {item.label}
@@ -225,10 +256,10 @@ export function CustomerShell({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-200",
+                    "rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-200",
                     active
-                      ? "bg-bsr-green-soft text-bsr-green"
-                      : "text-bsr-dark hover:bg-bsr-green-soft/60 hover:text-bsr-green"
+                      ? "bg-bsr-green text-white shadow-sm"
+                      : "text-bsr-dark hover:bg-bsr-green-soft/70 hover:text-bsr-green"
                   )}
                 >
                   {item.label}
@@ -238,12 +269,12 @@ export function CustomerShell({
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="Search properties"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-bsr-red-deep transition-all duration-200 hover:scale-105 hover:bg-red-50 active:scale-95 sm:h-10 sm:w-10"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-bsr-dark transition-all duration-200 hover:scale-105 hover:bg-bsr-green-soft hover:text-bsr-green active:scale-95 sm:h-10 sm:w-10"
             >
               <Search className="h-5 w-5" strokeWidth={2.2} />
             </button>
@@ -266,7 +297,7 @@ export function CustomerShell({
               href={customer ? "/account" : "/login"}
               aria-label={customer ? "My Account" : "Customer Login"}
               title={customer ? customer.name : "Customer Account"}
-              className="flex h-9 items-center gap-1.5 rounded-full px-1.5 text-bsr-red-deep transition-all duration-200 hover:scale-105 hover:bg-red-50 active:scale-95 sm:h-10 sm:px-2"
+              className="flex h-9 items-center gap-1.5 rounded-full px-1 text-bsr-dark transition-all duration-200 hover:scale-105 hover:bg-bsr-green-soft hover:text-bsr-green active:scale-95 sm:h-10 sm:px-2"
             >
               <UserCircle2 className="h-6 w-6" strokeWidth={2} />
               {customer ? (
@@ -278,7 +309,7 @@ export function CustomerShell({
 
             <Link
               href="/enquiry"
-              className="btn-bsr-red ml-1 hidden px-4 py-2 text-xs xl:inline-flex xl:text-sm"
+              className="btn-bsr-red ml-1 hidden rounded-full px-5 py-2 text-xs lg:inline-flex xl:text-sm"
             >
               Enquire Now
             </Link>
