@@ -4,7 +4,7 @@ import { getSiteSettings } from "@/lib/site-data";
 import { MotionProvider } from "@/components/MotionPrimitives";
 
 export const viewport: Viewport = {
-  themeColor: "#C90000",
+  themeColor: "#013B99",
   width: "device-width",
   initialScale: 1,
 };

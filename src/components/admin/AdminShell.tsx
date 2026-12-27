@@ -93,8 +93,8 @@ export function AdminShell({
   const SidebarContent = (
     <div className="flex h-full flex-col bg-[#053820] text-emerald-50">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
-        <Link href="/admin" onClick={() => setMobileOpen(false)}>
-          <BsrLogo variant="dark" size="sm" />
+        <Link href="/admin" onClick={() => setMobileOpen(false)} className="min-w-0 flex-1 pr-2">
+          <BsrLogo variant="dark" size="sm" className="max-w-[180px]" />
         </Link>
         <button
           type="button"
