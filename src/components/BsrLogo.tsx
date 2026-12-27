@@ -2,58 +2,36 @@ import Image from "next/image";
 import { cn } from "@/lib/format";
 
 type BsrLogoProps = {
-  variant?: "light" | "dark" | "banner";
-  size?: "sm" | "md" | "lg";
+  variant?: "light" | "dark" | "compact";
+  size?: "xs" | "sm" | "md" | "lg";
   className?: string;
 };
 
 const sizeMap = {
-  sm: "w-[152px] sm:w-[196px]",
-  md: "w-[210px] sm:w-[250px]",
-  lg: "w-[260px] sm:w-[320px]",
+  xs: { imgClass: "h-8 w-auto max-w-[52px]" },
+  sm: { imgClass: "h-10 w-auto max-w-[68px]" },
+  md: { imgClass: "h-12 md:h-14 w-auto max-w-[92px]" },
+  lg: { imgClass: "h-16 md:h-20 w-auto max-w-[120px]" },
 };
 
 export function BsrLogo({ variant = "light", size = "md", className }: BsrLogoProps) {
-  if (variant === "banner") {
-    return (
-      <div
-        className={cn(
-          "w-full overflow-hidden bg-gradient-to-r from-[#002472] via-[#013496] to-[#002472]",
-          className
-        )}
-      >
-        <Image
-          src="/images/bsr-logo.jpg"
-          alt="BSR Developers — Ventures | Farmlands | Constructions — Keys to your Dream Home"
-          width={1600}
-          height={510}
-          priority
-          sizes="100vw"
-          quality={95}
-          className="block h-auto w-full"
-        />
-      </div>
-    );
-  }
-
-  const widthClass = sizeMap[size];
+  const dims = sizeMap[size];
 
   if (variant === "dark") {
     return (
       <div
         className={cn(
-          "inline-flex items-center justify-center overflow-hidden rounded-xl bg-[#002B84] shadow-md ring-1 ring-white/25",
-          widthClass,
+          "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-md ring-1 ring-white/25",
           className
         )}
       >
         <Image
-          src="/images/bsr-logo.jpg"
-          alt="BSR Developers — Ventures | Farmlands | Constructions — Keys to your Dream Home"
-          width={1600}
-          height={510}
+          src="/images/bsr-logo-mark.jpg"
+          alt="BSR Developers"
+          width={545}
+          height={440}
           priority
-          className="block h-auto w-full object-contain"
+          className={cn("block object-contain", dims.imgClass)}
         />
       </div>
     );
@@ -62,18 +40,17 @@ export function BsrLogo({ variant = "light", size = "md", className }: BsrLogoPr
   return (
     <div
       className={cn(
-        "inline-flex items-center justify-center overflow-hidden rounded-lg bg-[#002B84] shadow-sm",
-        widthClass,
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg shadow-sm ring-1 ring-slate-200/80",
         className
       )}
     >
       <Image
-        src="/images/bsr-logo.jpg"
-        alt="BSR Developers — Ventures | Farmlands | Constructions — Keys to your Dream Home"
-        width={1600}
-        height={510}
+        src="/images/bsr-logo-mark.jpg"
+        alt="BSR Developers"
+        width={545}
+        height={440}
         priority
-        className="block h-auto w-full object-contain"
+        className={cn("block object-contain", dims.imgClass)}
       />
     </div>
   );

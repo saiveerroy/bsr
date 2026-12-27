@@ -45,7 +45,7 @@ function LoginFormInner() {
     <div className="mx-auto flex min-h-[75vh] max-w-md flex-col justify-center px-4 py-12">
       <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-card sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <BsrLogo size="md" className="w-full max-w-[240px]" />
+          <BsrLogo size="md" />
           <h1 className="mt-4 text-2xl font-extrabold text-bsr-green">Customer Sign In</h1>
           <p className="mt-1 text-xs text-bsr-muted">
             Access your saved properties, enquiries, and scheduled site visits.

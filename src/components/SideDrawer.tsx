@@ -109,10 +109,13 @@ export function SideDrawer({ open, onClose, phonePrimary = "9581789666" }: SideD
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="mt-8 flex flex-col items-center text-center">
-                <BsrLogo variant="dark" size="md" className="w-full max-w-[235px]" />
+              <div className="mt-1 flex flex-col items-center text-center">
+                <BsrLogo variant="dark" size="sm" />
                 <p className="mt-2.5 text-[11px] font-semibold tracking-wider text-emerald-100/95">
-                  Rajahmundry, Andhra Pradesh
+                  VENTURES | FARMLANDS | CONSTRUCTIONS
+                </p>
+                <p className="mt-0.5 font-display text-xs italic text-white/90">
+                  &ldquo;Keys to Your Dream Home&rdquo;
                 </p>
               </div>
 

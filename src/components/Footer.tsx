@@ -88,7 +88,7 @@ export function Footer({ settings }: { settings: SiteSettingsData }) {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div>
-            <BsrLogo variant="dark" size="md" className="w-full max-w-[240px]" />
+            <BsrLogo variant="dark" size="md" />
             <p className="mt-4 text-sm leading-relaxed text-emerald-100/85">
               {settings.footerContent.description}
             </p>
