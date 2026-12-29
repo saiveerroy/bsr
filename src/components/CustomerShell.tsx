@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -19,6 +18,7 @@ import {
 import { SideDrawer } from "@/components/SideDrawer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
+import { BsrHeaderBanner } from "@/components/BsrHeaderBanner";
 import type { SiteSettingsData } from "@/lib/site-data";
 import { buildTelUrl, buildWhatsAppUrl, cn } from "@/lib/format";
 
@@ -79,18 +79,9 @@ export function CustomerShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-bsr-bg">
-      {/* Desktop Upper Panoramic Banner (lg+) */}
-      <div className="no-print hidden w-full bg-[#002875] lg:block">
-        <Link href="/" aria-label="BSR Developers Home" className="block w-full">
-          <Image
-            src="/images/bsr-header-banner-wide.jpg"
-            alt="BSR Developers — Ventures | Farmlands | Constructions — Keys to your Dream Home"
-            width={1600}
-            height={154}
-            priority
-            className="block h-auto max-h-[144px] w-full object-cover object-center"
-          />
-        </Link>
+      {/* Desktop Upper Panoramic 4K HDR Brand Banner (lg+) */}
+      <div className="no-print hidden w-full bg-[#001B5E] lg:block">
+        <BsrHeaderBanner variant="desktop" />
       </div>
 
       {/* Desktop Header Information Strip (lg+) */}
@@ -143,18 +134,9 @@ export function CustomerShell({
             : "lg:border-b lg:border-slate-200/70 lg:bg-white lg:shadow-sm"
         )}
       >
-        {/* Mobile & Tablet Unified Royal-Blue Header (< lg) */}
+        {/* Mobile & Tablet Unified Royal-Blue 4K HDR Header (< lg) */}
         <div className="relative overflow-hidden bg-[#022C7E] shadow-md lg:hidden">
-          <Link href="/" aria-label="BSR Developers Home" className="block w-full">
-            <Image
-              src="/images/bsr-mobile-header.jpg"
-              alt="BSR Developers — Ventures | Farmlands | Constructions — Keys to your Dream Home"
-              width={738}
-              height={148}
-              priority
-              className="block h-auto w-full"
-            />
-          </Link>
+          <BsrHeaderBanner variant="mobile" />
 
           {/* Interactive White Icon Row Inside Royal-Blue Header */}
           <div className="relative z-10 flex items-center justify-between px-3.5 pb-3.5 pt-1 sm:px-6">
@@ -202,17 +184,26 @@ export function CustomerShell({
             </div>
           </div>
 
-          {/* Decorative Sweeping Gold & Royal-Blue Bottom Wave */}
+          {/* Decorative Sweeping Metallic-Gold & Royal-Blue Bottom Wave */}
           <svg
             viewBox="0 0 738 26"
             preserveAspectRatio="none"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-3.5 w-full"
             aria-hidden="true"
           >
+            <defs>
+              <linearGradient id="bsrMobBottomGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#9E6B0A" />
+                <stop offset="28%" stopColor="#F9DC75" />
+                <stop offset="56%" stopColor="#FFF5BD" />
+                <stop offset="84%" stopColor="#E5A922" />
+                <stop offset="100%" stopColor="#9E6B0A" />
+              </linearGradient>
+            </defs>
             <path
               d="M0,16 Q110,2 250,18 T738,10 L738,26 L0,26 Z"
-              fill="#F5C242"
-              opacity="0.92"
+              fill="url(#bsrMobBottomGold)"
+              opacity="0.96"
             />
             <path
               d="M0,20 Q125,8 270,22 T738,15 L738,26 L0,26 Z"

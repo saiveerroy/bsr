@@ -32,6 +32,7 @@ const config: Config = {
       fontFamily: {
         sans: ["'Inter'", "'Segoe UI'", "system-ui", "sans-serif"],
         display: ["'Playfair Display'", "Georgia", "serif"],
+        script: ["'Great Vibes'", "'Brush Script MT'", "cursive"],
       },
       boxShadow: {
         card: "0 4px 20px -2px rgba(6, 75, 43, 0.07), 0 2px 6px -1px rgba(0, 0, 0, 0.04)",
